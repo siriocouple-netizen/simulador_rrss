@@ -1,0 +1,615 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:transparent;color:var(--color-text-primary)}
+.app{max-width:680px;margin:0 auto;padding:0}
+.home{padding:1.5rem 0}
+.home-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.home-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);border-radius:10px;padding:12px;text-align:center}
+.stat-num{font-size:22px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.mode-btn{background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);border-radius:12px;padding:14px;cursor:pointer;text-align:left;transition:all .15s}
+.mode-btn:hover,.mode-btn.active{border-color:#185FA5;background:#E6F1FB}
+.mode-icon{font-size:20px;margin-bottom:6px}
+.mode-name{font-size:14px;font-weight:600;color:var(--color-text-primary)}
+.mode-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.filter-label{font-size:12px;color:var(--color-text-secondary)}
+.tag{padding:5px 11px;border-radius:99px;border:1px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .12s}
+.tag.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.source-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+.start-btn{width:100%;padding:14px;border-radius:10px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.start-btn:hover{opacity:.85}
+.link-btn{background:none;border:none;cursor:pointer;font-size:13px;color:var(--color-text-secondary);font-family:inherit;text-decoration:underline;margin-top:10px;display:block;text-align:center}
+.quiz{padding:1rem 0 2rem}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.quiz-back{background:none;border:none;cursor:pointer;font-size:13px;color:var(--color-text-secondary);padding:6px 10px;border-radius:8px;font-family:inherit}
+.quiz-back:hover{background:var(--color-background-secondary)}
+.quiz-progress-text{font-size:13px;color:var(--color-text-secondary);font-family:'IBM Plex Mono',monospace}
+.progress-bar{height:4px;background:var(--color-background-secondary);border-radius:99px;margin-bottom:1.5rem;overflow:hidden}
+.progress-fill{height:100%;background:#1D9E75;border-radius:99px;transition:width .3s}
+.q-meta{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.q-tag{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600}
+.q-tag.tema{background:#E6F1FB;color:#185FA5}
+.q-tag.src-docx{background:#EEEDFE;color:#3C3489}
+.q-tag.src-kah{background:#E1F5EE;color:#0F6E56}
+.q-tag.src-rep{background:#FAEEDA;color:#633806}
+.question-text{font-size:16px;font-weight:600;line-height:1.5;margin-bottom:1.25rem}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.option{padding:12px 16px;border-radius:10px;border:1.5px solid var(--color-border-secondary);cursor:pointer;font-size:14px;color:var(--color-text-primary);transition:all .12s;display:flex;align-items:flex-start;gap:10px;line-height:1.45;background:var(--color-background-primary);text-align:left}
+.option:hover:not(.disabled){border-color:#185FA5;background:#E6F1FB;color:#185FA5}
+.option.correct{border-color:#1D9E75;background:#E1F5EE;color:#0F6E56}
+.option.wrong{border-color:#D85A30;background:#FAECE7;color:#993C1D}
+.option.show-correct{border-color:#1D9E75;background:#E1F5EE;color:#0F6E56}
+.option.disabled{cursor:default}
+.opt-letter{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;background:var(--color-background-secondary);padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:1px}
+.explanation{background:var(--color-background-secondary);border-radius:10px;padding:14px;font-size:13px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:1rem;border-left:3px solid #1D9E75;display:none}
+.explanation.wrong-exp{border-left-color:#D85A30}
+.explanation.show{display:block}
+.next-btn{width:100%;padding:13px;border-radius:10px;background:var(--color-text-primary);color:var(--color-background-primary);border:none;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;display:none}
+.next-btn.show{display:block}
+.flashcard-wrap{perspective:1000px;margin:1.5rem 0;cursor:pointer}
+.flashcard{position:relative;width:100%;min-height:180px;transition:transform .5s;transform-style:preserve-3d}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;width:100%;min-height:180px;backface-visibility:hidden;border-radius:14px;border:1.5px solid var(--color-border-secondary);padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.card-front{background:var(--color-background-primary)}
+.card-back{background:var(--color-background-secondary);transform:rotateY(180deg)}
+.card-hint{font-size:11px;color:var(--color-text-secondary);margin-bottom:12px}
+.card-q{font-size:15px;font-weight:600;line-height:1.5}
+.card-a{font-size:14px;color:#1D9E75;font-weight:600;line-height:1.5}
+.card-controls{display:flex;gap:8px}
+.card-btn{flex:1;padding:10px;border-radius:8px;border:1px solid var(--color-border-secondary);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+.card-btn.yes{background:#E1F5EE;color:#1D9E75;border-color:#1D9E75}
+.card-btn.no{background:#FAECE7;color:#D85A30;border-color:#D85A30}
+.results{padding:1.5rem 0;text-align:center}
+.score-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.score-circle.pass{background:#E1F5EE;color:#1D9E75;border:3px solid #1D9E75}
+.score-circle.fail{background:#FAECE7;color:#D85A30;border:3px solid #D85A30}
+.score-circle .score-label{font-size:11px;font-weight:500;font-family:'Space Grotesk',sans-serif}
+.results-title{font-size:20px;font-weight:700;margin-bottom:6px}
+.results-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.5rem}
+.res-stat{background:var(--color-background-secondary);border-radius:10px;padding:12px}
+.res-num{font-size:20px;font-weight:700;font-family:'IBM Plex Mono',monospace}
+.res-num.g{color:#1D9E75}.res-num.r{color:#D85A30}.res-num.b{color:#185FA5}
+.res-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.review-list{text-align:left;margin-bottom:1.5rem}
+.review-title{font-size:12px;font-weight:600;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.review-item{padding:10px 12px;border-radius:8px;background:#FAECE7;border-left:3px solid #D85A30;margin-bottom:6px;font-size:13px}
+.review-correct{font-size:12px;color:#1D9E75;margin-top:4px;font-weight:500}
+.res-btns{display:flex;gap:8px}
+.res-btn{flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--color-border-secondary);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);transition:all .12s}
+.res-btn:hover{background:var(--color-background-secondary)}
+.res-btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.cheatsheet{padding:1rem 0 2rem}
+.cs-back{background:none;border:none;cursor:pointer;font-size:14px;color:var(--color-text-secondary);padding:6px 0;font-family:inherit;display:flex;align-items:center;gap:6px;margin-bottom:1rem}
+.cs-title{font-size:18px;font-weight:700;margin-bottom:1rem}
+.cs-section{margin-bottom:10px;border:1px solid var(--color-border-tertiary);border-radius:10px;overflow:hidden}
+.cs-head{padding:12px 14px;background:var(--color-background-secondary);font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.cs-body{padding:12px 14px;font-size:13px;display:none}
+.cs-body.open{display:block}
+.cs-row{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:.5px solid var(--color-border-tertiary)}
+.cs-row:last-child{border-bottom:none}
+.cs-key{font-weight:600;color:var(--color-text-primary);min-width:150px;font-size:12px;flex-shrink:0}
+.cs-val{color:var(--color-text-secondary);font-size:12px;line-height:1.5}
+.hidden{display:none!important}
+</style>
+
+<div class="app" id="app">
+
+<!-- HOME -->
+<div class="home" id="screen-home">
+  <div class="home-title">📚 Simulador RRSS</div>
+  <div class="home-sub" id="home-sub">146 preguntas · Examen + Kahoot · Temas 8-15 RRSS</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="stat-total">146</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">Hechas</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-correct">0</div><div class="stat-label">Correctas</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-pct">—</div><div class="stat-label">% Acierto</div></div>
+  </div>
+  <div class="mode-grid">
+    <button class="mode-btn active" onclick="setMode('simulacro',this)"><div class="mode-icon">⏱</div><div class="mode-name">Simulacro</div><div class="mode-desc">40 preguntas · como el examen real</div></button>
+    <button class="mode-btn" onclick="setMode('flashcards',this)"><div class="mode-icon">🃏</div><div class="mode-name">Flashcards</div><div class="mode-desc">Repasa conceptos girando cartas</div></button>
+    <button class="mode-btn" onclick="setMode('porTema',this)"><div class="mode-icon">📖</div><div class="mode-name">Por tema</div><div class="mode-desc">Estudia tema a tema</div></button>
+    <button class="mode-btn" onclick="setMode('fallos',this)"><div class="mode-icon">🎯</div><div class="mode-name">Mis fallos</div><div class="mode-desc">Solo las preguntas que fallas</div></button>
+    <button class="mode-btn" onclick="setMode('todas',this)"><div class="mode-icon">📋</div><div class="mode-name">Todas las preguntas</div><div class="mode-desc">Responde todas · con filtros</div></button>
+  </div>
+
+  <div id="filters-tema" class="filter-row" style="display:none">
+    <span class="filter-label">Tema:</span>
+    <span class="tag active" onclick="selTema(this,'todos')">Todos</span>
+    <span class="tag" onclick="selTema(this,'T8')">T8</span>
+    <span class="tag" onclick="selTema(this,'T9')">T9</span>
+    <span class="tag" onclick="selTema(this,'T10')">T10</span>
+    <span class="tag" onclick="selTema(this,'T11')">T11</span>
+    <span class="tag" onclick="selTema(this,'T12')">T12</span>
+    <span class="tag" onclick="selTema(this,'T13')">T13</span>
+    <span class="tag" onclick="selTema(this,'T14')">T14</span>
+    <span class="tag" onclick="selTema(this,'T15')">T15</span>
+  </div>
+
+  <div class="source-row" id="filters-source">
+    <span class="filter-label">Fuente:</span>
+    <span class="tag active" onclick="selSrc(this,'todas')">Todas</span>
+    <span class="tag" onclick="selSrc(this,'docx')">📝 Examen/PDFs (83)</span>
+    <span class="tag" onclick="selSrc(this,'kah')">🎮 Kahoot (63)</span>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startSession()">Empezar simulacro ↗</button>
+  <button class="link-btn" onclick="showCheatsheet()">Ver resumen por temas →</button>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz hidden" id="screen-quiz">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">← Salir</button>
+    <span class="quiz-progress-text" id="q-progress">1/40</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-meta" id="q-meta"></div>
+  <div class="question-text" id="q-text"></div>
+  <div class="options" id="q-options"></div>
+  <div class="explanation" id="q-explanation"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente →</button>
+</div>
+
+<!-- FLASH -->
+<div class="quiz hidden" id="screen-flash">
+  <div class="quiz-header">
+    <button class="quiz-back" onclick="goHome()">← Salir</button>
+    <span class="quiz-progress-text" id="f-progress">1/—</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="f-fill" style="width:0%"></div></div>
+  <div class="q-meta" id="f-meta"></div>
+  <div class="flashcard-wrap" onclick="flipCard()">
+    <div class="flashcard" id="flashcard">
+      <div class="card-face card-front"><div class="card-hint">— toca para ver la respuesta —</div><div class="card-q" id="f-question"></div></div>
+      <div class="card-face card-back"><div class="card-hint">¿Lo sabías?</div><div class="card-a" id="f-answer"></div></div>
+    </div>
+  </div>
+  <div class="card-controls" id="card-controls" style="display:none">
+    <button class="card-btn no" onclick="cardResult(false)">✗ No lo sabía</button>
+    <button class="card-btn yes" onclick="cardResult(true)">✓ Lo sabía</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results hidden" id="screen-results">
+  <div class="score-circle" id="score-circle"><div id="score-pct">0%</div><div class="score-label" id="score-label">—</div></div>
+  <div class="results-title" id="res-title">Simulacro completado</div>
+  <div class="results-sub" id="res-sub"></div>
+  <div class="results-grid">
+    <div class="res-stat"><div class="res-num g" id="res-correct">0</div><div class="res-lbl">Correctas</div></div>
+    <div class="res-stat"><div class="res-num r" id="res-wrong">0</div><div class="res-lbl">Fallos</div></div>
+    <div class="res-stat"><div class="res-num b" id="res-total">0</div><div class="res-lbl">Total</div></div>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <div class="res-btns">
+    <button class="res-btn" onclick="goHome()">← Inicio</button>
+    <button class="res-btn primary" onclick="repeatFails()">Repetir fallos ↗</button>
+  </div>
+</div>
+
+<!-- CHEAT -->
+<div class="cheatsheet hidden" id="screen-cheat">
+  <button class="cs-back" onclick="goHome()">← Inicio</button>
+  <div class="cs-title">📋 Resumen por temas</div>
+  <div id="cheat-content"></div>
+</div>
+
+</div>
+
+<script>
+// ===== PREGUNTAS RRSS =====
+const Q = [
+{id:1,t:"T8",s:"docx",q:"¿Debemos prestar atención a la decoración? O con buscar un espacio impactante es suficiente.",o:["Debemos ambientar el espacio con nuestra imagen, reflejando la temática escogida","No, los invitados ya saben que acuden a un evento nuestro","Merece la pena buscar un sitio impactante antes que decorar","Todas las anteriores son correctas"],c:0,e:"La <b>decoración</b> es fundamental. A partir de la imagen definida para el evento, el slogan, etc., acondicionaremos las diferentes zonas adaptando la temática escogida. La correcta ambientación es esencial para lograr la imagen global que queremos conseguir."}
+,{id:2,t:"T9",s:"docx",q:"Contratar a conferenciantes motivacionales para un evento de empresa…",o:["Aporta dinamismo y resulta interesante para los asistentes","Reduce el número de impactos a los asistentes","Nos reduce el número de conferenciantes de la empresa","Ninguna es correcta"],c:0,e:"Los <b>conferenciantes motivacionales</b> aportan un toque interesante al evento. Dependiendo de la temática y especialización, pueden llegar a ser una fuente de inspiración para los invitados, aportando dinamismo y valor añadido."}
+,{id:3,t:"T10",s:"docx",q:"¿Crees que un formulario de registro online es más práctico que el de papel?",o:["Sí, los datos se vuelcan directamente y es más rápido y seguro","Los dos son igual de operativos y prácticos","No, la gente no le gusta dejar sus datos por internet","Ninguna de las anteriores"],c:0,e:"El <b>formulario online</b> es más práctico porque los datos se guardan automáticamente y están disponibles cuando los necesitemos, además de ser más ágil y seguro."}
+,{id:4,t:"T11",s:"docx",q:"EVENTBRITE es una plataforma que nos permite…",o:["Gestionar el calendario del equipo","Monitorizar las redes sociales","Crear, gestionar, reservar y vender entradas","Ninguna es correcta"],c:2,e:"<b>Eventbrite</b> es una de las plataformas más completas para la creación, gestión, reserva y venta de entradas. Nos permite generar entradas para eventos de pago o gratuitos, códigos QR para el acceso y registro. Google Calendar es para el calendario y Hootsuite para monitorizar redes."}
+,{id:5,t:"T12",s:"docx",q:"¿Cuál es la Asociación que se encarga de controlar la comunicación de las empresas a nivel nacional?",o:["La Asociación Española de Anunciantes (AEA)","La Asociación para la Autorregulación de la Comunicación Comercial (AutoControl)","La Asociación de Medios Publicitarios de España (AEAP)","Ninguna de las anteriores"],c:1,e:"<b>AutoControl</b> es el organismo privado español, reconocido por la Comisión Europea, que controla que la comunicación de las empresas sea honesta, veraz y responsable. La AEA y la AEAP son asociaciones del sector pero no tienen esa función reguladora."}
+,{id:6,t:"T13",s:"docx",q:"Los actos públicos pueden ser….",o:["Actos públicos abiertos y cerrados","Actos públicos corporativos y familiares","Actos públicos abiertos y familiares","Ninguna de las anteriores es correcta"],c:0,e:"Los <b>actos públicos</b> se dividen en: <b>abiertos</b> (sin limitación de público) y <b>cerrados</b> (requieren invitación o entrada). Los corporativos y familiares son tipos de actos <b>privados</b>."}
+,{id:7,t:"T14",s:"docx",q:"¿Qué es lo que se aprueba y desarrolla en el Real Decreto del año 1983 (R.D. 2099/83, de 4 de agosto)?",o:["El Ordenamiento General de ordenación de banderas","El Ordenamiento General de Precedencias en el Estado","El Ordenamiento General de disposición de símbolos","Ninguna es correcta"],c:1,e:"El <b>R.D. 2099/83</b> aprueba el <b>Ordenamiento General de Precedencias en el Estado</b>. Esta norma surgió como consecuencia del nuevo Estado social y democrático de derecho que recoge la Constitución española de 1978."}
+,{id:8,t:"T15",s:"docx",q:"¿Cuáles crees que son las principales competencias emocionales que nos van a ayudar en nuestra marca personal?",o:["La negociación, resolución de conflictos y empatía","El emprendimiento, resolución de conflictos y empatía","La comunicación, resolución de conflictos y empatía","Todas las anteriores son correctas"],c:0,e:"Las principales <b>competencias emocionales</b> para fortalecer nuestra marca personal son: <b>la negociación</b> (buscar resultados favorables para ambas partes), <b>la resolución de conflictos</b> (analizar emociones independientemente) y <b>la empatía</b> (entender la perspectiva del otro)."}
+,{id:9,t:"T14",s:"docx",q:"Según el Real Decreto, en su artículo 10, el Presidente del Senado ocupa el puesto:",o:["Puesto 6","Puesto 7","Puesto 23","Puesto 28"],c:1,e:"Según el <b>artículo 10 del R.D. 2099/83</b>: Puesto 6 → Presidente del <b>Congreso</b>; Puesto 7 → Presidente del <b>Senado</b>; Puesto 23 → Vicepresidentes y Secretarios de las Mesas; Puesto 38 → Diputados y Senadores por Madrid."}
+,{id:10,t:"T13",s:"docx",q:"Para poder realizar cualquier tipo de relación empresarial, dentro del protocolo hemos de:",o:["Imponer nuestra visión en las negociaciones","Conocer todos los datos e información relevante de nuestro destino","Ir vestidos informales siempre para tener un trato cercano","Emitir juicios de valor propios en preguntas sobre la empresa"],c:1,e:"La <b>internacionalización</b> de las empresas hace que el ejecutivo deba conocer las distintas culturas y tradiciones de las empresas con las que se va a relacionar. Imponer nuestra visión o emitir juicios de valor pueden dañar la relación comercial."}
+,{id:11,t:"T8",s:"docx",q:"Uno de los criterios a tener en cuenta en eventos con impacto en RSC puede ser, por ejemplo:",o:["Que los asistentes paguen el catering","Hacerles partícipes de la plantación de árboles para involucrarles","Que solo puedan ir los asistentes que hayan pagado entrada","Que reutilicemos el mismo stand año tras año"],c:1,e:"La <b>RSC en eventos</b> busca involucrar a los asistentes en las políticas de responsabilidad social: plantación de árboles, acciones de voluntariado, contribución a la comunidad local, catering con materiales reciclables, etc."}
+,{id:12,t:"T12",s:"docx",q:"A la hora de organizar un evento ¿se ha de contratar una Póliza de Seguro de Responsabilidad Civil para Espectáculos y Eventos?",o:["Solo las personas físicas o jurídicas privadas","Solo las promotoras del evento","Las personas físicas o jurídicas, públicas o privadas, promotoras del evento","Solo si se hace de forma continuada pero no de forma ocasional"],c:2,e:"Según la normativa, <b>las personas físicas o jurídicas, públicas o privadas, promotoras</b> que, de manera habitual u <b>ocasional</b>, organicen espectáculos públicos o actividades recreativas deberán suscribir el oportuno contrato de seguro de responsabilidad civil."}
+,{id:13,t:"T9",s:"docx",q:"El control de accesos en papel...",o:["Se descarga en el móvil y a través de un QR","Se puede mandar por e-mail o descargarse online","Permiten identificar al asistente al estar visibles durante el evento","Se usa en eventos que duran varios días con entradas y salidas continuas"],c:1,e:"La entrada <b>en papel</b> se puede mandar por e-mail o descargarse online. Es ideal para eventos de un día y con numerosos asistentes. La opción A describe la entrada móvil, la C las identificaciones/colgantes y la D las pulseras inteligentes."}
+,{id:14,t:"T15",s:"docx",q:"La inteligencia emocional es:",o:["La capacidad de controlar los impulsos, regular nuestros estados de ánimo, y empatizar y confiar en los demás","La capacidad de saber reaccionar a tiempo ante la adversidad","La capacidad de imaginar las emociones futuras ante determinados estímulos","La capacidad de adaptación al entorno laboral y social"],c:0,e:"Según <b>Daniel Goleman</b>, la inteligencia emocional es la capacidad de motivarnos, de perseverar a pesar de las frustraciones, de <b>controlar los impulsos</b>, de <b>regular nuestros propios estados de ánimo</b>, y de <b>empatizar y confiar en los demás</b>."}
+,{id:15,t:"T9",s:"docx",q:"Los tipos de traducción son:",o:["Simultánea, consecutiva, enlace y susurrada","Simultánea, consecutiva, asistida y susurrada","Simultánea, consecutiva, asistida y dialogada","Simultánea, lineal, asistida y susurrada"],c:0,e:"Los <b>4 tipos de interpretación</b> son: <b>Simultánea</b> (en tiempo real), <b>Consecutiva</b> (grupos pequeños, reuniones político-comerciales), <b>Enlace</b> (conversación entre dos personas) y <b>Susurrada</b> (el intérprete traduce al oído sin interrumpir)."}
+,{id:16,t:"T10",s:"docx",q:"Algunos de los datos que debemos incluir en la inscripción de un evento común según la GDPR son:",o:["Teléfono, e-mail, cargo, institución o similar, orden protocolario y profesión","Matrícula de su vehículo y color del coche habitual","Datos personales de los convivientes en la unidad familiar","Datos bancarios e intereses en productos financieros"],c:0,e:"Según la <b>GDPR</b>, para un evento común debemos incluir: tratamiento, datos personales e institucionales, <b>teléfono</b>, <b>e-mail</b>, <b>cargo</b>, <b>institución</b>, <b>orden protocolario</b>, <b>profesión</b>. Los datos de vehículo, familiares o bancarios son innecesarios."}
+,{id:17,t:"T12",s:"docx",q:"La publicidad online la regula y controla:",o:["Comité de mediación de confianza online","La AEVEA","La Comisión Federal de Comercio","Cámara de Comercio Internacional"],c:0,e:"El <b>Comité de Mediación de Confianza Online</b> (creado en 2003 por AutoControl y Adigital) gestiona la publicidad online. Es un sistema de autorregulación integral para Internet que abarca publicidad interactiva, compras online y protección de datos."}
+,{id:18,t:"T8",s:"docx",q:"Cuando hablamos de usar un cronograma en la programación de eventos pretendemos:",o:["Establecer las tareas, periodos y tiempos adecuados a cada tarea","Crear el presupuesto total de las acciones de RRPP","Segmentar a los públicos según los medios","Realizar el envío de emails a las administraciones"],c:0,e:"El <b>cronograma</b> nos ayuda principalmente a <b>establecer las tareas, periodos y tiempos adecuados a cada una</b> y nos permite comunicarlo a toda la organización y personas implicadas en el evento."}
+,{id:19,t:"T10",s:"docx",q:"La secretaría técnica de un congreso...",o:["Supervisa el montaje, equipo técnico y materiales necesarios","Supervisa el plan de comunicación","Centraliza toda la organización y depende directamente del comité organizador y de la dirección","Todas son correctas"],c:3,e:"La <b>secretaría técnica</b> centraliza toda la organización y depende del comité organizador y la dirección. Además, supervisa el montaje, el plan de comunicación, gestiona inscripciones, traducciones, RR.PP., protocolo, comunicación corporativa y área financiera. Todas son correctas."}
+,{id:20,t:"T14",s:"docx",q:"La máxima autoridad de la institución o empresa presente en el acto es:",o:["El CEO","El vicepresidente de zona","El anfitrión","El delegado comercial"],c:2,e:"El <b>anfitrión es siempre la máxima autoridad de la institución o empresa presente en el acto</b>. A él le corresponde presidir la sesión, ceder la palabra y cerrar el acto con su intervención."}
+,{id:21,t:"T8",s:"docx",q:"¿Crees que es importante la realización de un cronograma?",o:["No, debemos dejar que el evento lleve su curso","Nos ayuda a saber los costes incurridos","Es el medio que nos permite marcar los tiempos y organizar el evento","Ninguna de las anteriores"],c:2,e:"El <b>cronograma</b> es la herramienta clave para la organización: <b>permite marcar los tiempos</b>, organizar el evento y asignar responsables. Sin cronograma, la improvisación y los nerviosismos guiarán el evento."}
+,{id:22,t:"T10",s:"docx",q:"Las áreas indispensables en la estructura organizativa de un equipo de gestión de eventos son…",o:["Marketing y RR.PP, técnica y económica","Marketing y RR.PP., recursos humanos y económica","Marketing y RR.PP, técnica y recursos humanos","Ninguna de las anteriores"],c:0,e:"La <b>estructura organizativa general</b> de un equipo de eventos incluye tres áreas: <b>Marketing y RR.PP.</b>, <b>Área Técnica</b> y <b>Área Económica y Financiera</b>. Recursos Humanos no es el área técnica del evento."}
+,{id:23,t:"T11",s:"docx",q:"¿Qué información debe contener un dossier de prensa?",o:["Toda la información relativa a los recursos humanos de la empresa","Toda la información más detallada sobre el acto, nuestra marca, empresa","Toda la información financiera detallada","Ninguna de las anteriores"],c:1,e:"El <b>dossier de prensa</b> contiene: historia de la empresa, filosofía, productos/servicios, organigrama, lista de invitados relevantes, programa detallado, croquis, datos de contacto. No sirve para presentar novedades (eso es la nota de prensa), sino para informar en profundidad."}
+,{id:24,t:"T12",s:"docx",q:"¿Qué tipo de permisos debemos tramitar con la Junta Municipal para realizar un evento en vías públicas?",o:["Permiso de realización del evento","Permisos de infraestructuras","Cuentas financieras","La A y la B son correctas"],c:3,e:"Para eventos en vías públicas se necesitan dos permisos: <b>Permiso de realización</b> (actividad, lugar y horario) y <b>Permisos de infraestructuras</b> (para montajes: escenarios, estructuras de luz, carpas y sus certificados). Las cuentas financieras no son un permiso municipal."}
+,{id:25,t:"T13",s:"docx",q:"Los actos privados los podemos distinguir en…",o:["Actos privados abiertos y cerrados","Actos privados corporativos y familiares","Actos privados abiertos y familiares","Ninguna de las anteriores es correcta"],c:1,e:"Los <b>actos privados</b> se dividen en: <b>Corporativos</b> (aniversarios, inauguraciones, convenciones, juntas de accionistas…) y <b>Familiares</b> (bodas, bautizos, comuniones…). Los abiertos y cerrados son tipos de actos <b>públicos</b>."}
+,{id:26,t:"T14",s:"docx",q:"En una presidencia de una conferencia, ¿cómo quedaría si el anfitrión NO cede la presidencia?",o:["El conferenciante en el centro, a su derecha el anfitrión y a su izquierda el presentador","A la derecha del anfitrión el conferenciante y a su izquierda el presentador","El presentador en el centro, a su derecha el anfitrión y a su izquierda el conferenciante","Ninguna es correcta"],c:1,e:"Cuando el <b>anfitrión no cede la presidencia</b>: el anfitrión ocupa el centro; <b>a su derecha el conferenciante</b> (lugar de honor) y <b>a su izquierda el presentador</b>. Si el anfitrión cediera, el conferenciante estaría en el centro."}
+,{id:27,t:"T15",s:"docx",q:"Cuando diseñamos un evento debemos centrar el objetivo en…",o:["El evento","La marca","El presupuesto","Ninguna es correcta"],c:1,e:"Toda la organización del evento y todas las acciones deben centrarse en <b>la marca</b>. El evento es una herramienta de comunicación para acercarnos a nuestro público, pero <b>el objetivo es la marca, antes que el evento</b>."}
+,{id:28,t:"T11",s:"docx",q:"El primer medidor para elegir a un proveedor de un evento es:",o:["La calidad","El precio","Los plazos","El servicio"],c:1,e:"El <b>precio</b> es el primer medidor en el que nos vamos a fijar a la hora de evaluar proveedores. Sin embargo, para que sea verdaderamente rentable, debe ir acompañado de buen servicio, calidad adecuada y cumplimiento de plazos."}
+,{id:29,t:"T15",s:"docx",q:"Algunas actitudes y aptitudes del responsable de la organización del evento para liderar el equipo son:",o:["No avisar a los miembros del equipo de los pequeños cambios del evento","Elaborar un listado con todas las tareas a desarrollar y un tiempo para la realización","Dejar a los implicados horarios flexibles sin control","Establecer comparativas entre los miembros del equipo"],c:1,e:"Para una correcta planificación y liderazgo del equipo, el responsable debe <b>elaborar un listado con todas las tareas a desarrollar y asignar un tiempo</b> para cada una. También debe involucrar al equipo con la marca y definir roles claramente."}
+,{id:30,t:"T12",s:"docx",q:"El consentimiento que debemos obtener de los interesados que nos ceden sus datos ha de ser:",o:["Expreso, libre, específico e informado","Objetivo y validado con clave","Certificado digitalmente","Validado por la lista Robinson"],c:0,e:"Según el <b>RGPD</b>, el consentimiento debe ser: <b>expreso, libre, específico e informado</b>, incluyendo datos del responsable del tratamiento, qué tratamientos se van a realizar y si se van a ceder a terceros. Desde mayo de 2018 ya no vale el consentimiento tácito."}
+,{id:31,t:"T12",s:"docx",q:"La web de la empresa es un medio:",o:["Propio","Pagado","Ganado","Mixto"],c:0,e:"Los <b>medios propios</b> son creados por las propias marcas, tienen control sobre ellos y no requieren inversión adicional: páginas web, blogs corporativos, redes sociales, ebooks, newsletters e infografías. Los medios pagados se compran y los ganados provienen de las RR.PP."}
+,{id:32,t:"T11",s:"docx",q:"Hootsuite en relación con los eventos, nos sirve para:",o:["Monitorizar varias redes sociales","Planificar y controlar las fases del evento","Diseñar, gestionar y crear listas de envío","Creación, gestión, reserva y venta de entradas"],c:0,e:"<b>Hootsuite</b> permite <b>monitorizar varias redes sociales</b> organizadas por columnas. Si creamos un hashtag del evento, podemos ver lo que se comenta y programar publicaciones en las diferentes redes. Google Calendar es para fases, Mailchimp para email marketing y Eventbrite para entradas."}
+,{id:33,t:"T8",s:"docx",q:"Cuando definimos la lista de invitados, hay que reflejar…",o:["Número de invitados y tipo","Cómo se les va a invitar","Protocolo","Todas son correctas"],c:3,e:"Al definir la <b>lista de invitados</b> hay que reflejar: cuántos invitados, a quién se va a invitar, cómo se les va a invitar, y clasificarlos (principales, compromisos, corporativos, sociales, protocolo oficial, comunicadores, colaboradores, internos, personales). Todas son correctas."}
+,{id:34,t:"T9",s:"docx",q:"Cuando contratamos el material audiovisual que se va a utilizar en un evento…",o:["Viene incluido al contratar el espacio","Hay que valorar el tipo de evento, espacio y recursos","Cualquier pantalla que refleje la imagen será correcta","Ninguna es correcta"],c:1,e:"Para el <b>material audiovisual</b> hay que valorar el <b>tipo de evento, espacio y los recursos</b> que tenemos: si necesitamos una pantalla gigante o varias más pequeñas, la iluminación, el sonido… No siempre viene incluido con el espacio."}
+,{id:35,t:"T8",s:"docx",q:"¿Qué importancia tiene el cronograma dentro de la organización de un evento?",o:["No mucha, no aporta nada a la organización","Depende si es un evento online o presencial","Nos permite saber el horario que se ha establecido en cada actividad dentro del desarrollo del evento","Ninguna de las anteriores"],c:2,e:"El <b>cronograma</b> es el horario establecido y detallado para el desarrollo del acto. <b>Nos permite saber el horario establecido en cada actividad</b>, marcar los tiempos y organizar toda la jornada. Es indispensable tanto para eventos online como presenciales."}
+,{id:36,t:"T11",s:"docx",q:"Cuál de las siguientes afirmaciones es correcta. La encuesta de satisfacción…",o:["Nos sirve para evaluar a los ponentes","Conviene que la realicemos al final del evento","Si utilizamos la versión app, es más fácil que contesten los asistentes","Todas las anteriores son correctas"],c:3,e:"<b>Todas son correctas</b>: sirve para evaluar ponentes, conviene realizarla justo al finalizar el evento, y si se realiza a través de la app nos aseguramos que la audiencia responda de forma inmediata. También debe tener buen diseño y no ser demasiado extensa."}
+,{id:37,t:"T12",s:"docx",q:"¿Quién gestiona la publicidad online en España?",o:["La Junta Arbitral Nacional de Consumo","La Asociación para la Autorregulación de la Comunicación Comercial (AutoControl)","El Comité de Mediación de Confianza Online","Todas las anteriores son correctas"],c:2,e:"El <b>Comité de Mediación de Confianza Online</b> (creado por AutoControl y Adigital) es quien gestiona específicamente la publicidad online. AutoControl gestiona la publicidad en general. La Junta Arbitral resuelve disputas de consumo."}
+,{id:38,t:"T14",s:"docx",q:"El Pleno de un Ayuntamiento está formado por…",o:["El Alcalde y los concejales","El Alcalde y la Comisión de Gobierno","El Alcalde y el teniente de Alcalde","Ninguna de las anteriores"],c:0,e:"El <b>Pleno del Ayuntamiento</b> está formado por el <b>Alcalde y la totalidad de los concejales</b>. Sus funciones son ejercer el control y fiscalización de los órganos de gobierno y aprobar los presupuestos, ordenanzas y reglamentos municipales."}
+,{id:39,t:"T15",s:"docx",q:"Cuando organizamos un evento, ¿qué es lo que queremos reforzar?",o:["La marca de la empresa","La imagen de la empresa","Los valores corporativos de la empresa","Todas las anteriores son correctas"],c:3,e:"Siempre que organizamos un evento, queremos reforzar <b>la marca, la imagen y los valores corporativos de la entidad</b>, tanto a nivel interno como externo. Todas las opciones son correctas."}
+,{id:40,t:"T11",s:"docx",q:"En la redacción del informe final de la evaluación y memoria técnica, hemos de:",o:["Recopilar las facturas de los ponentes","Establecer el organigrama del departamento de RRPP","Verificar si se ha cumplido el objetivo propuesto","Analizar los posibles contactos de la competencia"],c:2,e:"La <b>memoria técnica</b> debe incluir: verificar si se ha cumplido el objetivo propuesto, balance de gastos y pagos, evaluación del equipo, impacto del evento en medios, agradecimientos y el informe final."}
+,{id:41,t:"T14",s:"docx",q:"La sede de la Presidencia y la residencia oficial del Presidente se encuentra en:",o:["El Complejo de la Moncloa en Madrid","En el Palacio Real de Madrid","En el Palacio de Oriente","En el Palacio de Marivent"],c:0,e:"La sede de la Presidencia del Gobierno y la residencia oficial del Presidente se encuentra en el <b>Complejo de la Moncloa en Madrid</b>, donde se ubica todo el organigrama propio de la Presidencia. El Palacio Real es residencia de la Familia Real."}
+,{id:42,t:"T10",s:"docx",q:"Las inscripciones a los congresos:",o:["Pueden incorporar tarifas especiales promocionales de inscripción diaria","Solo llevan los datos personales de acuerdo a la LGPD","Solo llevan los datos profesionales de acuerdo a la LGPD","Pueden imponer solo pago aplazado"],c:0,e:"Las inscripciones a congresos pueden incluir múltiples tipos de cuotas: especial para miembros, reducida para estudiantes/residentes, tarifa de acompañantes, complementos, alojamiento y <b>tarifas especiales promocionales de inscripción diaria</b>. Siempre llevan tanto datos personales como profesionales."}
+,{id:43,t:"T8",s:"docx",q:"Al planificar un evento, cuando nos referimos al tratamiento del anfitrión, queremos saber…",o:["Definir si será alguien de la entidad","Definir si será alguna autoridad","Definir si se cede la presidencia","Todas son correctas"],c:3,e:"El <b>tratamiento del anfitrión</b> incluye: quién actúa como tal y qué necesidades tiene (si será alguien de la entidad o una autoridad), decidir el tipo de presidencia y si habrá cesiones, y cuál será su papel durante el acto. Todas son correctas."}
+,{id:44,t:"T9",s:"docx",q:"En una feria sectorial….",o:["Hay unos servicios mínimos que tienen todos los expositores al contratar el espacio","Podemos optar por un diseño libre o modular","Todas las empresas que exponen son del mismo sector","Todas las anteriores son correctas"],c:3,e:"En una <b>feria sectorial</b>: se ofrecen servicios mínimos en el espacio contratado, el expositor elige entre stand <b>modular</b> o <b>custom</b>, y al ser sectorial todas las empresas son del mismo sector. Todas son correctas."}
+,{id:45,t:"T10",s:"docx",q:"El comité ejecutivo de un congreso estará formado por…",o:["Por todos los integrantes de todos los comités","Por toda la organización empresarial que organiza el evento","El director de la secretaría técnica y varios coordinadores del comité organizador","Ninguna es correcta"],c:2,e:"El <b>comité ejecutivo</b> se crea en congresos con varias ciudades o comités numerosos. Está formado por <b>varios coordinadores del comité organizador y el director de la secretaría técnica</b>. Sus funciones incluyen gestionar acuerdos, controlar preparativos y distribución de gastos."}
+,{id:46,t:"T12",s:"docx",q:"¿Crees que para llegar al público objetivo es necesario realizar un plan de comunicación online y otro offline?",o:["No, porque el presupuesto es limitado","No, porque si realizamos uno no hace falta el otro","Sí, incluso podemos combinar ambos canales","Ninguna es correcta"],c:2,e:"Según el target, deberemos elegir entre medios offline y online. La <b>mejor opción es utilizar una combinación de ambos canales</b>, ya que nos aseguramos llegar a más usuarios, puesto que no todo el público objetivo sigue solo los canales online o la prensa tradicional."}
+,{id:47,t:"T13",s:"docx",q:"Cuando hablamos de actos ajenos con participación directa de la empresa nos referimos a…",o:["Actos organizados por otra institución donde nuestra empresa acude como invitado más","Actos que se salen del ámbito de la empresa","Actos organizados por otra institución en los que nuestra empresa tiene una presencia relevante","Ninguna es correcta"],c:2,e:"Los <b>actos ajenos con participación directa</b> son aquellos en los que, organizados por otra institución, <b>la empresa tiene una presencia importante</b>: homenaje a directivo, actos patrocinados por la empresa. Sin participación directa son en los que la empresa acude solo como invitada."}
+,{id:48,t:"T14",s:"docx",q:"En un acto de empresa, ¿cuál es la estructura normal de precedencias de los invitados?",o:["Autoridades y patrocinadores, invitados de honor, invitados especiales","Autoridades, invitados especiales, invitados de honor","Invitados de honor, autoridades, invitados especiales","Ninguna es correcta"],c:0,e:"La estructura de precedencias en actos de empresa es: 1. <b>Autoridades y patrocinadores</b>, 2. <b>Invitados de honor</b>, 3. <b>Invitados especiales</b>, 4. Colaboradores, 5. Clientes, 6. Invitados generales."}
+,{id:49,t:"T15",s:"docx",q:"Trabajar y desarrollar las relaciones personales con los miembros del equipo….",o:["Nos permite conocer más sus vidas y amigos","Nos permite tener más autoridad hacia el equipo","Sabremos sus aptitudes y actitudes y nos servirá para organizar mejor el equipo","Ninguna de las anteriores"],c:2,e:"Desarrollar las <b>relaciones personales</b> con todos los miembros del equipo nos permite conocer las <b>debilidades y fortalezas</b> de cada uno, sabiendo cuáles son sus mejores aptitudes y actitudes para organizar mejor el equipo."}
+,{id:50,t:"T10",s:"docx",q:"Una vez tengamos el listado de contactos para un evento, conviene:",o:["Pasarlo a un pendrive","Definir un método de ordenación","Enviarlo por email al CEO","Guardarlo en el Drive"],c:1,e:"Una vez tengamos el listado de contactos, conviene <b>definir un método de ordenación</b> (alfabético del primer apellido, empresa, etc.) de tal manera que resulte sencillo consultar y buscar en la base de datos."}
+,{id:51,t:"T8",s:"docx",q:"¿Qué acciones podemos realizar para que nuestro evento sea sostenible?",o:["Elegir un espacio sostenible","Buscar proveedores locales","Apostar por apps y herramientas digitales","Todas las anteriores son correctas"],c:3,e:"Para que un <b>evento sea sostenible</b> debemos: elegir un <b>espacio sostenible</b> (ahorro de agua, energía, reciclaje), contratar <b>proveedores locales</b> con criterios de sostenibilidad, y <b>apostar por lo digital</b> (eliminar papel, acreditaciones digitales, apps). Todas son medidas necesarias."}
+,{id:52,t:"T11",s:"docx",q:"Una encuesta de satisfacción la podemos utilizar para….",o:["Obtener información sobre el estado de cuentas","Obtener información sobre la satisfacción de los asistentes","Obtener información sobre las ventas obtenidas","Todas las anteriores son correctas"],c:1,e:"Las <b>encuestas de satisfacción</b> nos ayudan a obtener información sobre la <b>satisfacción de los asistentes</b> a la hora de valorar la organización o tema de un evento. La información obtenida nos dará pautas para mejorar en futuros eventos."}
+,{id:53,t:"T13",s:"docx",q:"Dentro de los actos internos con asistencia de terceros tenemos…",o:["Reuniones interdepartamentales, consejo de administración, viajes de trabajo","Junta general de accionistas, reuniones internas, viajes de trabajo","Ruedas de prensa, conferencias, videoconferencias","Todas las anteriores son correctas"],c:2,e:"Los <b>actos internos CON asistencia de terceros</b> afectan a la imagen pública: ruedas de prensa, conferencias, videoconferencias, seminarios, firmas de convenios. Los actos internos SIN terceros son: Junta de Accionistas, consejo de administración, reuniones internas, viajes de trabajo."}
+,{id:54,t:"T15",s:"docx",q:"Dentro de las competencias emocionales que nos ayudan en nuestra marca personal está la empatía. ¿Qué es?",o:["El buen uso de la inteligencia emocional","La capacidad de gestionar conflictos","La capacidad de entender y comprender la visión de otra persona","Todas las anteriores son correctas"],c:2,e:"La <b>empatía</b> es la capacidad de entender y comprender la perspectiva y visión del otro, tomar conciencia de los demás y de sus ideas y <b>escuchar sin juzgar</b>. La negociación y la resolución de conflictos son competencias distintas."}
+,{id:55,t:"T8",s:"docx",q:"El esquema global que debemos seguir a la hora de planificar cualquier evento se incluye...",o:["Naturaleza del acto","Tratamiento del anfitrión","Ritmos del acto","Todas las anteriores"],c:3,e:"El <b>esquema global de planificación</b> incluye: naturaleza del acto, modelo previo, tratamiento del anfitrión, lista de invitados, locales, presidencia, actores, invitaciones, protocolización de asientos, medios de comunicación, recibimientos, medios físicos y humanos, presupuestos, <b>ritmos del acto</b>, desarrollo, finalización y memoria. Todas son correctas."}
+,{id:56,t:"T11",s:"docx",q:"Evaluar los recursos y proveedores nos ayuda a tener criterios objetivos. ¿Cuál de estos puntos nos puede ayudar?",o:["El precio y los plazos","La calidad y los recursos","El precio y las finanzas","Ninguna es correcta"],c:0,e:"Para evaluar proveedores se consideran: <b>Precio</b> (primer medidor), <b>Calidad</b> (en consonancia con el producto/servicio), <b>Plazos</b> (cumplimiento de fechas) y <b>Servicio</b> (trato y respuesta ante errores). La opción A combina correctamente dos de los cuatro criterios principales."}
+,{id:57,t:"T12",s:"docx",q:"¿Qué son los medios ganados?",o:["Los que no pagamos directamente para tener presencia en ellos","Los que se obtienen mediante una colaboración","Los que se compran directamente","Ninguna es correcta"],c:0,e:"Los <b>medios ganados</b> están relacionados con las RR.PP. Son la cobertura mediática que conseguimos sin pagar directamente para tener presencia en ellos. Los medios de intercambio son los obtenidos por colaboración y los pagados se compran."}
+,{id:58,t:"T14",s:"docx",q:"La labor de anfitrión de un acto debe ser asumida por…",o:["El que decida el presidente de la empresa","El cargo más alto que represente a la empresa","En cada acto lo asume un representante distinto","Todas las anteriores son correctas"],c:1,e:"La labor de <b>anfitrión</b> debe ser asumida por el <b>mayor representante de la empresa cuando el acto sea convocado por el mismo</b>. El presidente de la empresa presidirá todos los actos organizados por la misma."}
+,{id:59,t:"T9",s:"docx",q:"A la hora de seleccionar un hotel nos podemos encontrar con tres modelos…",o:["Hoteles, aparta-hotel, hoster","Hoteles, aparta-hotel, hostal","Hoteles, aparta-hotel, moteles","Ninguna es correcta"],c:2,e:"Las tres <b>modalidades de hoteles</b> son: <b>Hoteles</b> (clasificados por estrellas), <b>Hoteles apartamento</b> (servicios hoteleros más cocina en habitación, sin restauración incluida) y <b>Moteles</b> (próximos a carreteras, parking incluido, estancias cortas)."}
+,{id:60,t:"T10",s:"docx",q:"¿Para qué nos sirve controlar las inscripciones en un evento?",o:["Para saber si se ha llenado el aforo","Para reforzar la campaña para aumentar las inscripciones","Para diseñar el protocolo de asientos","Todas son correctas"],c:3,e:"Controlar las <b>inscripciones</b> sirve para: saber si hemos cubierto aforo, reforzar la campaña de comunicación si es necesario, tener el protocolo de asientos controlado, y gestionar confirmaciones y comunicaciones. Todas son correctas."}
+,{id:61,t:"T14",s:"docx",q:"Cuando un alto directivo de nuestra empresa acude a un acto organizado por otra entidad…",o:["Procuraremos para él una ubicación protocolaria relevante","Solicitaremos toda la información relativa al acto, características y tratamiento","Si asiste la máxima autoridad de la empresa le elaboraremos un programa","Todas son correctas"],c:3,e:"Cuando un directivo acude a un acto ajeno, protocolo se encargará de: solicitar información sobre el tipo de acto, elaborar un programa si acude el presidente, confirmar con antelación, procurar una <b>ubicación protocolaria digna y relevante</b>, y acompañar si acude un alto cargo. Todas son correctas."}
+,{id:62,t:"T13",s:"docx",q:"El protocolo es:",o:["Conjunto de normas y disposiciones legales vigentes que rige actos oficiales y privados","Disciplina que consiste en diferenciar los estatus sociales","Una disciplina caduca que no ha avanzado en los últimos años","Normas legales para establecer los tributos según clase social"],c:0,e:"El <b>protocolo</b> es el conjunto de normas y disposiciones legales vigentes que, junto a los usos, costumbres y tradiciones de los pueblos, rige la celebración de los actos oficiales y, en muchos casos, también la celebración de actos de carácter privado."}
+,{id:63,t:"T8",s:"docx",q:"A través del briefing inicial, podemos saber…",o:["Cómo tiene RR.HH organizados los equipos","La información más importante del evento","El coste total del evento","Ninguna de las anteriores"],c:1,e:"El <b>briefing inicial</b> se trabaja junto con la dirección y nos permite conocer la información más importante del evento: timing, agenda, objetivos, público objetivo, tipo de acto, temática. A partir del briefing se definen los servicios, presupuesto y agenda final."}
+,{id:64,t:"T9",s:"docx",q:"Como responsable de la organización de un evento, ¿es responsabilidad tuya la reserva de alojamiento?",o:["No, no depende de nosotros la reserva","Sí, el alojamiento de los ponentes, VIPs o invitados de alto nivel es responsabilidad nuestra","Solo en los casos en los que lo soliciten los invitados","Todas son correctas"],c:1,e:"En el caso del <b>alojamiento de los ponentes</b> de un congreso, debemos cerrar con ellos agenda con la mayor antelación posible para organizar su desplazamiento y alojamiento. Para los asistentes generales, solo se suele facilitar un listado de hoteles."}
+,{id:65,t:"T10",s:"docx",q:"El equipo de organización de eventos tiene que tener definidas sus funciones y tareas porque…",o:["Es la única manera de que el coordinador pueda tener control sobre el trabajo","Es la forma que tendrán de saber en qué punto está cada uno","Es la forma que tienen de saber qué labor tiene que realizar cada uno","Todas las anteriores son correctas"],c:3,e:"Tener <b>definidas las funciones y tareas</b> del equipo es fundamental: permite al coordinador tener control estratégico, cada miembro sabe en qué punto está el proyecto, y todos saben exactamente qué labor tienen que realizar. Todas son correctas."}
+,{id:66,t:"T11",s:"docx",q:"Cuando analizamos los resultados de un evento, dentro de la información que debemos incorporar en la memoria tenemos que incluir…",o:["Balance de gastos y realizar los pagos que queden","Un listado de los miembros que pertenecen a la empresa","El organigrama de la empresa","Ninguna es correcta"],c:0,e:"La <b>memoria técnica</b> incluye: verificar el objetivo propuesto, <b>balance de gastos y realizar pagos correspondientes</b> (con presupuesto inicial y resumen de gastos final para valorar desviaciones), evaluación del equipo, impacto en medios, agradecimientos e informe final."}
+,{id:67,t:"T13",s:"docx",q:"El protocolo se clasifica también por sectores, teniendo protocolos…",o:["Notarial","Religioso","Deportivo","Todas son correctas"],c:3,e:"El protocolo se clasifica en varios tipos: oficial, diplomático e internacional, social, de empresa. Y también por sectores específicos: <b>notarial, académico</b> (universitario), <b>religioso, deportivo y militar</b>. Todos estos existen como disciplinas propias. Todas las opciones son correctas."}
+,{id:68,t:"T14",s:"docx",q:"Dentro de las comunidades autónomas, las disposiciones se rigen por…",o:["Las comunidades autónomas no se rigen por ninguna disposición","Por las disposiciones dictaminadas por la presidencia de la Comunidad","Por las disposiciones de carácter nacional, las normas de sus gobiernos y por las costumbres y tradiciones de cada región","Todas las anteriores son correctas"],c:2,e:"El protocolo en las comunidades autónomas se rige por: <b>disposiciones de carácter nacional</b> (R.D. 2099/83), las <b>normas propias elaboradas por sus respectivos gobiernos o asambleas legislativas</b> y por las <b>costumbres y tradiciones propias de cada región</b>."}
+,{id:69,t:"T15",s:"docx",q:"¿Qué tipos de comunicadores podemos tener de nuestro mensaje?",o:["Los clientes","La comunicación interna","Las redes sociales","Todas las anteriores son correctas"],c:3,e:"Los <b>comunicadores eficientes</b> del mensaje son: <b>los clientes</b> satisfechos, la <b>comunicación en redes sociales</b> (Community Manager), la <b>identidad visual del evento</b> (stands, colores, carteles) y la <b>comunicación interna</b>. Todos forman parte de la comunicación integral."}
+,{id:70,t:"T9",s:"docx",q:"¿Crees que es importante contar con traducción simultánea en un Congreso Internacional?",o:["No, el inglés es universal, todo el mundo lo habla","Lo normal es que se haga en varios idiomas","Es la manera en la que podemos conseguir que todos los asistentes puedan entender las diferentes ponencias","Todas las anteriores son correctas"],c:2,e:"La <b>traducción simultánea</b> es esencial en congresos internacionales porque es la manera de garantizar que todos los asistentes puedan entender las ponencias independientemente de su idioma."}
+,{id:71,t:"T11",s:"docx",q:"¿En qué podemos basar los KPIs para la gestión de eventos?",o:["En la asistencia","En la utilidad","En la eficiencia","Todas las anteriores son correctas"],c:3,e:"Los <b>KPIs</b> para el equipo de gestión de eventos pueden basarse en: <b>asistencia</b> (puntualidad, ausencias), <b>utilidad</b> (perfil de cada miembro), <b>eficiencia</b> (rapidez en tareas), <b>iniciativa</b> (contribución) y <b>calidad</b> (cómo realizan sus tareas). Todas son bases válidas."}
+,{id:72,t:"T12",s:"docx",q:"¿Qué regula la Ley General de la Publicidad?",o:["Toda la publicidad","La protección de la dignidad de las personas mediante la defensa de los derechos constitucionales","Defensa del menor en la publicidad","Todas son correctas"],c:3,e:"La <b>Ley General de Publicidad</b> regula toda la publicidad con dos objetivos: <b>proteger la dignidad de las personas</b> a través de los derechos constitucionales y la <b>defensa de los menores</b>. Por tanto, todas las opciones son correctas."}
+,{id:73,t:"T14",s:"docx",q:"El Protocolo es…",o:["Las normas básicas de comportamiento","El conjunto de modos y costumbres por los que se rige la etiqueta","Un conjunto de leyes, decretos y otras disposiciones","Ninguna de las anteriores"],c:2,e:"El <b>Protocolo y el Ceremonial de Estado</b> se estructuran alrededor de un <b>conjunto de normas —leyes, decretos y otras disposiciones—</b> aprobadas desde las diversas instituciones legislativas y ejecutivas, a las que se unen tradiciones vigentes."}
+,{id:74,t:"T15",s:"docx",q:"¿Qué habilidad crees que hay que trabajar para transmitir seguridad?",o:["La voz y el lenguaje corporal","La improvisación","El mensaje","Todas las anteriores"],c:3,e:"Para transmitir <b>seguridad</b> al hablar en público hay que trabajar: la <b>voz y el lenguaje corporal</b> (>90% de la comunicación es no verbal), la <b>improvisación</b> (para imprevistos) y trabajar bien el <b>mensaje</b> (el qué antes que el cómo). Todas son habilidades necesarias."}
+,{id:75,t:"T14",s:"docx",q:"Si el alcalde de la ciudad acude a un evento organizado por una empresa, ¿puede el presidente ceder la presidencia?",o:["El presidente, si es anfitrión, nunca debe ceder la presidencia","Sí, pero solo para las fotos oficiales, durante el acto recuperará su sitio","Sí, siempre puede ceder la presidencia a una alta autoridad o invitado de honor","Ninguna de las anteriores"],c:2,e:"El presidente <b>sí puede ceder la presidencia</b> cuando asista una alta autoridad o invitado de honor. Sin embargo, si lo hace siempre, se pierde relevancia en el propio acto. La persona que cede se coloca a la izquierda de quien recibe la presidencia."}
+,{id:76,t:"T8",s:"docx",q:"Cuando planificamos un evento, ¿crees que es necesario incluir un seguimiento de las invitaciones y confirmaciones?",o:["Sí, es la única manera que tenemos de ir confirmando el aforo necesario","No hace falta, ya hemos seleccionado un espacio con aforo suficiente","Iremos comprobando asistencia el día del evento","Todas las anteriores son correctas"],c:0,e:"El <b>seguimiento de confirmaciones</b> es imprescindible: es la única manera de confirmar el aforo con antelación. Como no siempre los asistentes se inscriben según reciben la invitación, conviene realizar envíos recordatorios unos días antes."}
+,{id:77,t:"T9",s:"docx",q:"El control de acceso a través de la biometría consiste en…",o:["Identificar al asistente mediante una foto","Descargar en el móvil una app que permita mostrar la entrada","Utilizar el reconocimiento facial, huella digital o iris","Todas las anteriores son correctas"],c:2,e:"La <b>biometría</b> consiste en un método de <b>reconocimiento facial, huella digital o iris</b>. Permite controlar muy bien los accesos y se utiliza en eventos que requieran de <b>máxima seguridad</b>. La foto simple no es biometría; la app con QR es la entrada móvil."}
+,{id:78,t:"T14",s:"docx",q:"¿Crees que el protocolo en las grandes empresas se ha consolidado por…?",o:["Es la única manera de que la empresa tenga control sobre los directivos","Es una forma de que los trabajadores conozcan a sus directivos","Encontrar soluciones a la necesidad de ofrecer y vender una buena imagen en sus actos y apariciones","Ninguna de las anteriores"],c:2,e:"La consolidación del departamento de Protocolo en las empresas ha sido posible por la <b>necesidad de mostrar y vender la mejor imagen posible</b> en sus actos y apariciones externas. El uso de un correcto protocolo favorece y potencia la imagen de la empresa y los negocios."}
+,{id:79,t:"T8",s:"docx",q:"¿Consideras las presidencias como un elemento importante a la hora de comunicar?",o:["Es un elemento más","No tiene importancia ni hay que hacerla mucho caso","Sí, en ellas se refleja la importancia del acto con la representación de personalidades de la empresa y autoridades","Ninguna es correcta"],c:2,e:"Las <b>presidencias</b> son un elemento de comunicación estratégico muy importante: son la foto representativa de la parte más importante del acto. En ellas se refleja la importancia del acto a través de las personalidades de la empresa y las autoridades."}
+,{id:80,t:"T12",s:"docx",q:"Dentro de los soportes publicitarios online nos podemos encontrar con…",o:["Redes sociales","Buscadores","Foros y blogs","Todas las anteriores son correctas"],c:3,e:"Los <b>soportes publicitarios online</b> incluyen: <b>buscadores</b> (Google AdWords), <b>redes sociales</b> (Facebook Ads, Twitter Ads, Instagram Ads) y <b>portales de compra, foros y blogs</b> (a través de AdSense). Todos son canales digitales que complementan los medios offline."}
+,{id:81,t:"T13",s:"docx",q:"El protocolo oficial:",o:["Es el que se desarrolla con el sector empresarial","Es el más habitual en los actos sociales","Es el más habitual y está relacionado con Casa Real y actos oficiales","Todas son correctas"],c:2,e:"El <b>protocolo oficial</b> es el más habitual y conocido, al que siempre relacionamos con las <b>Casas Reales y actos oficiales</b>. Es el que vemos en actos que aparecen en los medios de comunicación a los que acuden autoridades."}
+,{id:82,t:"T14",s:"docx",q:"Debemos ceder el puesto principal en la presidencia….",o:["Siempre, es un gesto de buena educación","Solo si nos lo pide el invitado","En contadas ocasiones; si lo hacemos siempre, desprestigiamos nuestros actos","Todas las anteriores son correctas"],c:2,e:"La presidencia debe cederse <b>en contadas ocasiones</b>. Si lo hacemos siempre, puede convertirse en costumbre y lo único que conseguiremos es <b>perder relevancia en nuestro propio acto</b>."}
+,{id:83,t:"T9",s:"docx",q:"Cuando hablamos de traducción tipo enlace, nos referimos a…",o:["Aquella que se realiza en tiempo real en un idioma","Aquella que se realiza a partir de una conversación entre dos personas que hablan dos idiomas distintos","Aquella que se realiza en grupos pequeños de representantes políticos","Ninguna de las anteriores"],c:1,e:"La traducción de <b>enlace</b> se realiza en una <b>conversación entre dos personas</b>; el traductor debe dominar los dos idiomas. La simultánea es en tiempo real para cualquier número. La consecutiva es para grupos pequeños en reuniones político-comerciales. La susurrada es al oído."}
+,{id:84,t:"T8",s:"kah",q:"En el esquema global de planificación de eventos se incluye:",o:["Solo la naturaleza del acto","Solo el tratamiento del anfitrión","Solo los ritmos del acto","Todas son correctas: naturaleza del acto, tratamiento del anfitrión y ritmos del acto"],c:3,e:"El <b>esquema global de planificación</b> es muy completo e incluye: naturaleza del acto, modelo previo, <b>tratamiento del anfitrión</b>, lista de invitados, locales, presidencia, invitaciones, protocolización de asientos, <b>ritmos del acto</b>, desarrollo, finalización y memoria. Todos son elementos necesarios."}
+,{id:85,t:"T8",s:"kah",q:"¿Dónde se coloca la persona que ha cedido la presidencia de un acto a otra persona?",o:["A la izquierda de la persona a la que se ha cedido la presidencia","A la derecha de la persona a la que se ha cedido la presidencia","Detrás de la persona a la que se ha cedido la presidencia","No acude al acto"],c:0,e:"Cuando se cede la presidencia, la persona que cede se coloca <b>a la izquierda</b> de la persona a la que se la ha cedido. El motivo es que en la <b>derecha del que preside quede el sitio de honor</b> a la persona más importante del acto."}
+,{id:86,t:"T8",s:"kah",q:"¿Qué herramienta ordena tareas, tiempos y responsables del evento?",o:["Presupuesto","Dossier de prensa","Cronograma","Photocall"],c:2,e:"El <b>cronograma</b> es la herramienta que ordena tareas, periodos, tiempos y responsables del evento. Permite marcar los horarios de inicio y fin de cada actividad y asignar responsables. El presupuesto gestiona costes y el dossier informa a los medios."}
+,{id:87,t:"T8",s:"kah",q:"¿Qué debe hacerse con el cronograma antes del evento?",o:["Controlarlo y seguirlo en los ensayos","Ocultarlo al equipo","Eliminarlo tras enviarlo","Usarlo solo en prensa"],c:0,e:"En los ensayos previos hay que <b>verificar que se cumplen los horarios y plazos previstos</b> en el cronograma, de tal manera que si hay que realizar cambios, se hagan antes del desarrollo del evento. Es una herramienta de control continuo."}
+,{id:88,t:"T8",s:"kah",q:"En eventos con RSC, ¿qué acción refuerza el impacto local?",o:["Contratar proveedores locales","Eliminar la señalética","Evitar el transporte público","Ocultar a los patrocinadores"],c:0,e:"<b>Contratar proveedores locales</b> es una de las principales acciones RSC en eventos: potencia el consumo local, contribuye a la comunidad y reduce el impacto ambiental por transporte. En eventos sostenibles también se prioriza el transporte público para los asistentes."}
+,{id:89,t:"T8",s:"kah",q:"¿Qué partida pertenece a los ingresos de un evento?",o:["Catering","Alquiler del espacio","Patrocinios","Equipo humano"],c:2,e:"Los <b>ingresos</b> de un evento incluyen: inscripciones, ingresos publicitarios, <b>patrocinios</b>, alquiler por exposiciones y gestiones y registros. El catering, alquiler del espacio y equipo humano son <b>gastos</b> del evento."}
+,{id:90,t:"T8",s:"kah",q:"Un coste que no cambia por número de asistentes es:",o:["Coste variable","Coste mixto","Coste publicitario","Coste fijo"],c:3,e:"Los <b>costes fijos</b> son aquellos que no sufren modificación en función del número de asistentes, son una cantidad total. Por ejemplo, el coste de alquiler del espacio. Los <b>costes variables</b> sí cambian según los asistentes, como el catering."}
+,{id:91,t:"T8",s:"kah",q:"¿Qué elemento se usa para organizar asientos en el evento?",o:["Plan de evacuación","Protocolización de asientos","Nota de prensa","Ficha de catering"],c:1,e:"La <b>protocolización de asientos</b> es el proceso mediante el cual se asignan y organizan los asientos de los invitados según su orden protocolario. Garantiza que cada asistente tenga su lugar adecuado según su rango e importancia."}
+,{id:92,t:"T9",s:"kah",q:"Una traducción en tiempo real sin importar el número de asistentes es:",o:["Consecutiva","Enlace","Simultánea","Susurrada"],c:2,e:"La interpretación <b>simultánea</b> se comunica en <b>tiempo real</b> y no importa el número de asistentes. Los traductores trabajan en cabinas y transmiten el audio a través de un software a los receptores de los asistentes."}
+,{id:93,t:"T9",s:"kah",q:"En control de accesos, la biometría es:",o:["Pulsera inteligente","Reconocimiento facial, huella o iris","Identificador colgante","Código QR móvil"],c:1,e:"La <b>biometría</b> consiste en un método de <b>reconocimiento facial, huella digital o iris</b>. Permite controlar muy bien los accesos y se utiliza en eventos que requieran de máxima seguridad."}
+,{id:94,t:"T9",s:"kah",q:"¿Qué alojamiento incluye servicios hoteleros y cocina en habitación?",o:["Hotel apartamento","Motel","Albergue","Hotel balneario"],c:0,e:"Los <b>hoteles apartamento</b> combinan servicios propios de los hoteles con instalaciones propias para la conservación, elaboración y consumo de alimentos dentro de cada habitación. No vienen incluidos servicios de restauración del hotel."}
+,{id:95,t:"T9",s:"kah",q:"¿Qué identificación permite entrar con un QR descargado al móvil?",o:["Ticket de papel","Pase nominativo físico","Pulsera textil","Entrada móvil"],c:3,e:"La <b>entrada móvil</b> se descarga en el móvil y a través de un QR permite realizar el acceso de manera ágil, evitando tener que recoger entradas, pulseras o identificaciones físicas. Es ideal para eventos exclusivos de la entidad."}
+,{id:96,t:"T9",s:"kah",q:"¿Qué stand permite diseño libre y máxima personalización?",o:["Stand modular","Stand custom","Stand básico","Stand plegable"],c:1,e:"El <b>stand custom</b> es de diseño libre y se fabrica con materiales flexibles, lo que permite la personalización total del stand. El <b>stand modular</b> está hecho de paneles de madera y estructuras de aluminio, siendo más versátil pero menos personalizable."}
+,{id:97,t:"T9",s:"kah",q:"¿Qué tipo de azafata guía traslados de aeropuerto a hotel?",o:["Azafata de imagen","Azafata de sala","Azafata transfer","Azafata comercial"],c:2,e:"La <b>azafata transfer</b> se encarga de guiar y acompañar a los invitados durante los trayectos, por ejemplo en la recogida en el aeropuerto y traslado al hotel o al evento. Las azafatas de imagen son para presentaciones de producto."}
+,{id:98,t:"T9",s:"kah",q:"¿Qué material debe tener máxima resolución en el evento?",o:["Imágenes y vídeos","Cronograma interno","Base de datos","Contrato de catering"],c:0,e:"Todo el contenido visual (<b>vídeos, imágenes, ilustraciones</b>) debe ser de <b>máxima resolución</b>, sobre todo el material visual e impreso. A veces al imprimir o visualizar en pantalla las imágenes pueden salir pixeladas si no tienen la resolución adecuada."}
+,{id:99,t:"T9",s:"kah",q:"¿Qué interpretación se hace al oído sin interrumpir la comunicación?",o:["Simultánea","Consecutiva","Enlace","Susurrada"],c:3,e:"La interpretación <b>susurrada</b> es aquella en la que el intérprete <b>traduce al oído de su cliente el mensaje de la otra persona sin interrumpir la comunicación</b>. Es muy discreta y personal."}
+,{id:100,t:"T10",s:"kah",q:"Una vez tengamos el listado de contactos para un evento, conviene:",o:["Pasarlo a un pendrive","Definir un método de ordenación","Enviarlo al CEO","Guardarlo en Drive"],c:1,e:"Una vez tengamos el listado de contactos, conviene <b>definir un método de ordenación</b> (alfabético del primer apellido, empresa, etc.) para que resulte sencillo consultar y buscar en la base de datos."}
+,{id:101,t:"T10",s:"kah",q:"¿Qué es el libro de ruta de un proyecto?",o:["El horario del acto","Ampliaciones del cronograma","Croquis de instalaciones","Itinerarios y caravanas de vehículos"],c:3,e:"El <b>libro de ruta</b> es la documentación relativa a los <b>itinerarios por carretera o calles</b>, composición de las caravanas de vehículos y quién va en cada una. Ejemplo: Itinerario 1: Hotel-Centro de Congresos; Itinerario 2: Centro Cultural-Aeropuerto."}
+,{id:102,t:"T10",s:"kah",q:"Las cancelaciones y cambios de un evento deben:",o:["Realizarse por escrito","Siempre devuelven el 100% del importe","No se notifican","Se notifican presencialmente"],c:0,e:"Las cancelaciones y cambios <b>se deben notificar por escrito</b>. Habitualmente, toda cancelación recibida antes de una fecha establecida da derecho a la devolución del 75% del importe abonado. A partir de esa fecha, no se admitirán devoluciones."}
+,{id:103,t:"T10",s:"kah",q:"¿Qué fase incluye definir objetivos, público y necesidades?",o:["Producción","Análisis","Diseño","Postevento"],c:2,e:"La fase de <b>Diseño</b> es la primera del proceso y en ella se trabaja: definición del <b>objetivo</b>, definición del <b>público objetivo</b>, definición de las necesidades de la empresa y del público, y estimación de recursos necesarios."}
+,{id:104,t:"T10",s:"kah",q:"¿Qué fase resuelve imprevistos durante el evento?",o:["Análisis","Producción","Diseño","Inscripción"],c:1,e:"La fase de <b>Producción</b> es la que se desarrolla durante el evento e incluye: supervisión del montaje, controlar el desarrollo, <b>resolver los posibles imprevistos</b> que surjan, coordinar los equipos de trabajo y supervisar el desmontaje."}
+,{id:105,t:"T10",s:"kah",q:"En un congreso, ¿quién centraliza la organización?",o:["Secretaría técnica","Comité de honor","Patrocinador oro","Departamento jurídico"],c:0,e:"La <b>secretaría técnica</b> centraliza toda la organización del evento y depende directamente del comité organizador y de la dirección. Se encarga de traducciones, informática, RR.HH., inscripciones, RR.PP., protocolo, comunicación y área financiera."}
+,{id:106,t:"T10",s:"kah",q:"En patrocinio, el patrocinador busca principalmente:",o:["Solo voluntariado","Control del aforo","Eliminar costes fijos","Publicidad y retorno"],c:3,e:"En el <b>patrocinio</b>, el patrocinador busca principalmente la <b>publicidad que va a obtener con su aportación</b>. En cambio, una colaboración realiza una aportación para ayudar a la realización del evento, sin fines lucrativos."}
+,{id:107,t:"T10",s:"kah",q:"¿Qué facilita la inscripción digital en un evento?",o:["Menos seguridad","Más papel impreso","Agilidad y control de datos","Eliminar confirmaciones"],c:2,e:"La <b>inscripción digital</b> proporciona <b>agilidad y control de datos</b>: los datos se guardan automáticamente, están disponibles en tiempo real, facilitan el control del aforo y permiten mayor seguridad en la gestión."}
+,{id:108,t:"T11",s:"kah",q:"¿Para qué se envía una nota de prensa antes de un evento?",o:["Para presentar novedades generales","Para que los medios cubran el evento","Para entregar el dossier completo","Para entrevistar a los periodistas"],c:1,e:"La <b>nota de prensa</b> previa se envía para que <b>el medio de comunicación asigne un recurso que pueda cubrir el evento</b>. Incluye título, resumen con toda la información: día, hora, lugar, programa, si habrá rueda de prensa, etc."}
+,{id:109,t:"T11",s:"kah",q:"Al tratar con proveedores en un evento, debemos:",o:["Tener entregas flexibles sin plazo","No comprobar stock","Cerrar un deadline con margen de maniobra","Elegir el primero que aparezca online"],c:2,e:"Con los proveedores conviene cerrar un <b>deadline con margen de maniobra</b> por si hay algún imprevisto, y antes de firmar nada, asegurarnos de que el proveedor tiene stock del material demandado."}
+,{id:110,t:"T11",s:"kah",q:"¿Qué documento se entrega a periodistas durante el evento?",o:["Dossier de prensa","Libro de ruta","Boletín de inscripción","Contrato de seguro"],c:0,e:"El <b>dossier de prensa</b> se entrega durante el evento. Contiene: historia de la empresa, filosofía, productos/servicios, organigrama, lista de invitados relevantes, programa detallado, croquis, datos de contacto."}
+,{id:111,t:"T11",s:"kah",q:"La pirámide invertida se usa para redactar:",o:["La encuesta de satisfacción","El contrato del proveedor","El plan de evacuación","La noticia o nota de prensa"],c:3,e:"La redacción de la <b>nota de prensa</b> sigue la <b>estructura tradicional de la pirámide invertida</b>: primero lo más importante (título y resumen con todos los datos: día, hora, lugar, programa) y luego los detalles de menor importancia."}
+,{id:112,t:"T11",s:"kah",q:"¿Qué permite evaluar recursos y proveedores?",o:["Más improvisación","Eliminar el presupuesto","Obtener criterios objetivos de contratación","Cambiar el aforo"],c:2,e:"Evaluar los recursos y proveedores nos va a ayudar a tener <b>criterios objetivos</b> sobre los que tomar decisiones antes y después de organizar un evento. A largo plazo, permite reducir costes y garantizar confianza para futuras ocasiones."}
+,{id:113,t:"T11",s:"kah",q:"¿Cuándo conviene pedir la encuesta de satisfacción?",o:["Mucho tiempo después del evento","Al finalizar el evento","Antes de invitar a los asistentes","Solo al proveedor"],c:1,e:"Conviene pedir la encuesta de satisfacción <b>justo al finalizar el evento</b>: por correo electrónico con agradecimiento, en papel dentro de la carpeta de documentación, o a través de la app del evento para que la audiencia responda de forma inmediata."}
+,{id:114,t:"T11",s:"kah",q:"¿Qué plataforma ayuda a gestionar entradas de eventos?",o:["PowerPoint","Photoshop","Excel básico","Eventbrite"],c:3,e:"<b>Eventbrite</b> es una de las plataformas más completas para la creación, gestión, reserva y venta de entradas de eventos. Permite generar entradas de pago o gratuitas, códigos QR, diseñar la entrada y personalizar mensajes."}
+,{id:115,t:"T11",s:"kah",q:"¿Qué informe resume resultados tras finalizar el evento?",o:["Memoria técnica","Invitación formal","Tarifa publicitaria","Acta notarial"],c:0,e:"La <b>memoria técnica</b> es el documento que resume las etapas de la organización, producción y puesta en escena. Incluye balance de gastos, evaluación del equipo, impacto en medios, encuesta de resultados y balance final económico."}
+,{id:116,t:"T12",s:"kah",q:"La ley que regula principalmente la publicidad en Internet es:",o:["Ley General de Publicidad","Ley de Servicios de la Sociedad de la Información","Ley de Competencia Desleal","Ley de Propiedad Intelectual"],c:1,e:"La <b>Ley de Servicios de la Sociedad de la Información</b> se basa principalmente en la <b>regularización de la publicidad en Internet</b>. La Ley General de Publicidad regula toda la publicidad en general."}
+,{id:117,t:"T12",s:"kah",q:"¿Qué tres responsabilidades afectan al organizar un evento?",o:["Civil, administrativa y penal","Judicial, social y cultural","Imagen, derecho y economía","Sancionadora y de beneficio"],c:0,e:"Al organizar un evento podemos tener 3 responsabilidades: <b>Civil</b> (asegurable con póliza de RC), <b>Administrativa</b> (infracción + sanción económica, no asegurable con RC) y <b>Penal</b> (infracción + daño personal, puede implicar cárcel y multa)."}
+,{id:118,t:"T12",s:"kah",q:"¿Qué ley protege la dignidad y derechos constitucionales en publicidad?",o:["Ley de Propiedad Intelectual","Ley de Competencia Desleal","Ley de Marcas","Ley General de Publicidad"],c:3,e:"La <b>Ley General de Publicidad</b> tiene como objetivo principal <b>proteger la dignidad de las personas</b> a través de la defensa de los derechos recogidos en la Constitución y la defensa de los menores."}
+,{id:119,t:"T12",s:"kah",q:"¿Qué organismo español autorregula la comunicación comercial?",o:["AutoControl","AEVEA","Red.es","Cámara de Comercio local"],c:0,e:"<b>AutoControl</b> es el organismo privado español, reconocido por la Comisión Europea, que controla que la comunicación de las empresas sea honesta, veraz y responsable. La AEVEA regula agencias de eventos."}
+,{id:120,t:"T12",s:"kah",q:"¿Qué sello identifica a empresas adheridas a normas deontológicas online?",o:["Sello AEVEA","Sello de Confianza Online","Sello de Patrocinio","Sello de Prensa"],c:1,e:"El <b>Sello de Confianza Online</b> lo otorga Confianza Online tras analizar el cumplimiento de las normas deontológicas del Código Ético de Confianza Online. Permite identificar a las empresas que cumplen con los requisitos de transparencia en Internet."}
+,{id:121,t:"T12",s:"kah",q:"¿Qué principio pertenece al código ético de AEVEA?",o:["Exclusividad","Improvisación","Transparencia","Anonimato"],c:2,e:"La <b>AEVEA</b> tiene un código ético basado en: buen gobierno, justicia, <b>transparencia</b>, integridad, excelencia, perdurabilidad, desarrollo de las personas, seguridad, salud y sostenibilidad."}
+,{id:122,t:"T12",s:"kah",q:"¿Qué medio controla directamente la marca sin inversión adicional?",o:["Cuña de radio pagada","Noticia en prensa ganada","Spot de TV comprado","Página web corporativa"],c:3,e:"Los <b>medios propios</b> son creados por las propias marcas, tienen control total sobre ellos y <b>no requieren inversión adicional</b>: páginas web, blogs corporativos, redes sociales corporativas, ebooks, newsletters."}
+,{id:123,t:"T13",s:"kah",q:"Para una relación empresarial internacional, debemos:",o:["Imponer nuestra visión","Conocer datos del destino","Ir siempre informal","Emitir juicios propios"],c:1,e:"Para establecer relaciones empresariales internacionales es fundamental <b>conocer todos los datos e información relevante de nuestro destino</b>: cultura, tradiciones, protocolo de negocios. Imponer nuestra visión puede arruinar la relación comercial."}
+,{id:124,t:"T13",s:"kah",q:"El protocolo de actos con autoridades y Casas Reales es:",o:["Protocolo oficial","Protocolo diplomático","Protocolo notarial","Protocolo de empresa"],c:0,e:"El <b>protocolo oficial</b> es el más habitual y conocido, al que siempre relacionamos con las <b>Casas Reales y actos oficiales</b>. Es el que vemos en actos que aparecen en los medios de comunicación a los que acuden autoridades."}
+,{id:125,t:"T13",s:"kah",q:"Los invitados de asociaciones o colegios oficiales son:",o:["Invitados principales","Medios de comunicación","Sociales","Corporativos"],c:2,e:"Los invitados <b>sociales</b> son aquellos que acuden en representación de los sectores más diversos de la sociedad: representantes de asociaciones, colegios oficiales, etc. Los corporativos son del mismo ramo de actividad."}
+,{id:126,t:"T13",s:"kah",q:"¿Qué protocolo regula la comunicación oficial entre Estados?",o:["Protocolo social","Protocolo diplomático","Protocolo de empresa","Protocolo deportivo"],c:1,e:"El <b>protocolo diplomático</b> es el conjunto de normas específicas que canalizan, regulan y estructuran la comunicación y los actos oficiales entre los estados y las autoridades que los representan."}
+,{id:127,t:"T13",s:"kah",q:"Los actos organizados por empresas por aniversarios o convenciones son:",o:["Privados familiares","Oficiales de Estado","Parlamentarios","Privados corporativos"],c:3,e:"Los <b>actos privados corporativos</b> son todos los actos organizados por empresas o entidades con motivo de alguna celebración (aniversario, inauguración, convención, junta de accionistas…) o acontecimiento (comida de Navidad, lanzamiento de producto…)."}
+,{id:128,t:"T13",s:"kah",q:"En actos privados, ¿quién fija el desarrollo del acto?",o:["El anfitrión","El público general","El proveedor","El medio invitado"],c:0,e:"En los <b>actos privados</b>, la ordenación y desarrollo corresponde a quien los organiza: el <b>anfitrión</b>. Puede inspirarse en las técnicas y usos de los actos oficiales, pero adapta el protocolo a los objetivos del evento."}
+,{id:129,t:"T13",s:"kah",q:"¿Qué protocolo se aplica al mundo universitario?",o:["Protocolo notarial","Protocolo militar","Protocolo académico","Protocolo social"],c:2,e:"El <b>protocolo académico</b> enmarca el mundo de la educación universitaria. Es uno de los tipos específicos de protocolo, junto con el notarial, religioso, deportivo y militar."}
+,{id:130,t:"T13",s:"kah",q:"En la empresa, las precedencias se basan en:",o:["Orden alfabético","Orden de llegada","Número de acompañantes","Nivel en la organización"],c:3,e:"En el <b>sector empresarial</b>, las precedencias vienen determinadas por el <b>grado de nivel dentro de la organización</b>, la relación o amistad con el anfitrión y por la posibilidad de ampliar las expectativas comerciales."}
+,{id:131,t:"T14",s:"kah",q:"En protocolo de empresa, la preparación del acto debe:",o:["Centrarse en gustos de los invitados","Seguir la política general de la empresa","Ubicar por cercanía personal","Omitir el nombre de empresa en invitaciones"],c:1,e:"Los actos de empresa se realizan siguiendo las <b>líneas generales de la política general y global de la empresa</b>, reforzando siempre la imagen de la empresa. En las invitaciones debe prevalecer el nombre de la empresa a la consideración personal del cargo."}
+,{id:132,t:"T14",s:"kah",q:"La base del protocolo estatal español es el Real Decreto:",o:["1120/90","1515/15","3099/93","2099/83"],c:3,e:"La base principal del Ceremonial y Protocolo en España es el <b>Real Decreto del año 1983 (R.D. 2099/83, de 4 de agosto)</b> por el que se aprueba el Ordenamiento General de Precedencias en el Estado."}
+,{id:133,t:"T14",s:"kah",q:"En una comunidad autónoma, la primera precedencia es:",o:["Presidente del Consejo de Gobierno","Alcalde del municipio","Delegado del Gobierno","Presidente de Diputación"],c:0,e:"Según el artículo 12 del R.D. 2099/83, las precedencias autonómicas son: 1. <b>Presidente del Consejo de Gobierno</b>, 2. Presidente de la Asamblea Legislativa, 3. Delegado del Gobierno, 4. Alcalde del municipio."}
+,{id:134,t:"T14",s:"kah",q:"En un ayuntamiento, la primera autoridad es:",o:["El Secretario","El Interventor","El Alcalde","El Tesorero"],c:2,e:"El <b>Alcalde</b> es la primera autoridad del municipio. El Pleno del Ayuntamiento está formado por el Alcalde y la totalidad de los concejales. El orden típico es: 1. Alcalde, 2. Tenientes de Alcalde, 3. Portavoces, 4. Concejales, 5. Secretario, 6. Interventor, 7. Tesorero."}
+,{id:135,t:"T14",s:"kah",q:"Si se cede la presidencia al conferenciante, este se sitúa:",o:["A la derecha del anfitrión","En el puesto central","En el público","Tras la mesa"],c:1,e:"Si el anfitrión cede la presidencia, lo habitual es que el <b>conferenciante se sitúe en el puesto central</b>, a su derecha el presentador y a su izquierda el directivo de la empresa."}
+,{id:136,t:"T14",s:"kah",q:"Las banderas privadas deben colocarse:",o:["Entre la bandera de España y la comunidad","Siempre en el centro","Sin ninguna distancia de las oficiales","Separadas de las banderas oficiales"],c:3,e:"Las <b>banderas de entidades privadas no deben alternarse con las banderas oficiales</b>. La ubicación correcta es <b>separada</b> unos metros de la bandera nacional y de la comunidad. Colocarlas entre las oficiales vulnera la normativa española."}
+,{id:137,t:"T14",s:"kah",q:"¿Quién cierra el acto si hay una autoridad relevante en la presidencia?",o:["La autoridad relevante","El presentador","El proveedor","El fotógrafo"],c:0,e:"El orden de intervenciones es: 1. Anfitrión, 2. Presentador, 3. Conferenciante, 4. Coloquio, 5. Agradecimiento por anfitrión. Este último se suprimiría si asistiera <b>una autoridad de relevancia que tome asiento en la presidencia, pues sería ella quien cerrase el acto</b>."}
+,{id:138,t:"T14",s:"kah",q:"El anfitrión de un acto es:",o:["El primer inscrito","El responsable de catering","La máxima autoridad de quien organiza","El invitado más joven"],c:2,e:"El <b>anfitrión es siempre la máxima autoridad de la institución o empresa presente en el acto</b>. A él le corresponde presidir la sesión, ceder la palabra y cerrar el acto."}
+,{id:139,t:"T15",s:"kah",q:"La inteligencia emocional es la capacidad de:",o:["Controlar impulsos, regular el ánimo y empatizar","Reaccionar a tiempo ante la adversidad","Imaginar emociones futuras","Adaptarse al entorno"],c:0,e:"Según <b>Daniel Goleman</b>, la inteligencia emocional es la capacidad de motivarnos, perseverar ante frustraciones, <b>controlar los impulsos</b>, <b>regular nuestros propios estados de ánimo</b>, y <b>empatizar y confiar en los demás</b>."}
+,{id:140,t:"T15",s:"kah",q:"La empatía es:",o:["Controlar impulsos","Reaccionar a la adversidad","Imaginar emociones futuras","Comprender la perspectiva del otro"],c:3,e:"La <b>empatía</b> consiste en entender y comprender la perspectiva y visión del otro, tomar conciencia de los demás y de sus ideas y escuchar sin juzgar. Nos permite tener una mejor conexión y comprensión con las personas con las que tratamos."}
+,{id:141,t:"T15",s:"kah",q:"Si queremos dar un regalo a los invitados, se dará:",o:["Al inicio del acto","Al término del acto","En el intermedio","Nunca se dan regalos en eventos"],c:1,e:"Si la empresa quisiera agasajar a sus invitados con algún tipo de regalo, lo idóneo es hacerlo <b>al término de los actos</b>, para evitar que deban llevarlo consigo en todo momento con el riesgo de pérdidas o incomodidades."}
+,{id:142,t:"T15",s:"kah",q:"Para liderar el equipo de un evento conviene:",o:["No avisar de cambios","Dar horarios sin explicaciones","Listar tareas y asignar tiempos","Comparar públicamente a los miembros"],c:2,e:"Para liderar correctamente el equipo hay que <b>elaborar un listado con todas las tareas a desarrollar y un tiempo para la realización</b>. Hay que animar al equipo para que se marquen objetivos propios, responsabilidades y logros."}
+,{id:143,t:"T15",s:"kah",q:"Un evento debe centrarse siempre en:",o:["Los valores de la marca","La improvisación","El catering únicamente","La decoración aislada"],c:0,e:"Toda la organización del evento y todas las acciones deben centrarse en <b>los valores de la marca</b>. El evento es una herramienta de comunicación para acercarnos a nuestro público, pero el objetivo es la marca, antes que el evento."}
+,{id:144,t:"T15",s:"kah",q:"Al hablar en público, lo primero es trabajar:",o:["El regalo para los asistentes","La entrada QR del evento","El alojamiento","El mensaje"],c:3,e:"Para hablar en público, <b>el qué antes que el cómo</b>. Lo primero es <b>trabajar el mensaje</b>: que enganche, sea interesante y el público esté más pendiente del contenido que de la expresión."}
+,{id:145,t:"T15",s:"kah",q:"¿Qué herramienta sirve para compartir documentos del equipo de un evento?",o:["Megafonía","Google Docs","Photocall","Catering"],c:1,e:"<b>Google Docs</b> (junto con Dropbox, Google Groups, Basecamp, Open Atrium) son herramientas de uso compartido de proyectos en línea muy útiles para compartir documentos y administrar contenidos a todo el equipo de trabajo simultáneamente."}
+,{id:146,t:"T15",s:"kah",q:"¿Qué rol gestiona la comunicación interactiva en redes sociales?",o:["Azafata transfer","Jefe de sala","Community Manager","Intérprete"],c:2,e:"El <b>Community Manager</b> gestiona la comunicación en redes sociales: publica información de la empresa, eventos, fotos, vídeos, hace streaming, define palabras clave y hashtags relevantes haciendo que sea una comunicación interactiva (3.0)."}
+];
+
+
+// ===== RESÚMENES POR TEMA =====
+const CHEAT=[
+  {t:"T8",h:"Planificación de Eventos",rows:[
+    ["Esquema global","Naturaleza del acto → Modelo previo → Anfitrión → Lista invitados → Locales → Presidencia → Invitaciones → Protocolización asientos → Medios → Presupuestos → Programa definitivo → Ritmos → Desarrollo → Finalización → Memoria."],
+    ["Cronograma","Horario detallado para el desarrollo del acto. Herramienta clave para marcar tiempos, tareas y responsables. Debe verificarse en los ensayos previos al evento."],
+    ["Presidencia","'Cara' del acto. Centro = persona que preside. De derecha a izquierda los demás. Si cede presidencia, se ubica a la izquierda de quien la recibe."],
+    ["Patrocinio vs Colaboración","Patrocinio: busca publicidad. Colaboración: aportación altruista. Tipos de patrocinio: económico (el más común), material, humano y mixto."],
+    ["Costes fijos vs variables","Fijos: no cambian por nº asistentes (ej. alquiler espacio). Variables: dependen del nº asistentes (ej. catering)."],
+    ["RSC en eventos","Proveedores locales, espacio sostenible, apostar por digital, involucrar asistentes en actividades sociales, catering con materiales reciclables."],
+    ["Ingresos evento","Inscripciones, ingresos publicitarios, patrocinios, alquiler por exposiciones, gestiones y registros."],
+    ["Gastos evento","Alquiler del espacio, ponentes, catering, audiovisuales e internet, alojamiento, promoción, equipo humano, transporte, merchandising."],
+  ]},
+  {t:"T9",h:"Tipología de Servicios para Eventos",rows:[
+    ["Tipos de hoteles","Hoteles (★, con/sin servicios), Hotel apartamento (cocina en hab., sin restauración), Moteles (carreteras, parking, estancias cortas)."],
+    ["Tipos de interpretación","Simultánea (tiempo real, cualquier nº), Consecutiva (grupos pequeños, reuniones político-comerciales), Enlace (dos personas, dos idiomas), Susurrada (al oído sin interrumpir)."],
+    ["Control de accesos","Papel (e-mail/descarga, eventos de 1 día), Móvil/QR (eventos exclusivos de entidad), Identificaciones colgantes (networking), Pulseras inteligentes (varios días, festivales), Biometría (máxima seguridad)."],
+    ["Tipos de stands","Modular: paneles madera + aluminio, versátil, personalizable con vinilos. Custom: diseño libre, materiales flexibles, máxima personalización y creatividad."],
+    ["Azafatas tipos","Congreso (reciben/atienden asistentes y ponentes), Imagen (presentaciones de producto), Transfer (traslados aeropuerto-hotel), Ferias (informan y gestionan reuniones en stand)."],
+    ["Servicios animación","Espectáculos de magia, acrobacia, conferenciantes motivacionales, pintura con arena, cócteles flair bartending, cocina en vivo."],
+    ["Diseño gráfico evento","Auditoría de diseño, naming, logo para el evento, resolución del material gráfico, material audiovisual, información corporativa digital."],
+    ["Alojamiento en congresos","Responsabilidad del organizador: alojamiento de ponentes y VIPs. Para asistentes generales: se facilita solo un listado de hoteles de la ciudad."],
+  ]},
+  {t:"T10",h:"El Evento: Dirección y Equipo",rows:[
+    ["Fases del proceso","1. Diseño (objetivos, público, necesidades). 2. Planificación (fecha, lugar, programa, proveedores). 3. Producción (montaje, desarrollo, imprevistos, desmontaje). 4. Análisis (resultados, propuestas mejora)."],
+    ["Estructura organizativa","Coordinador General → Coordinador Operativo de Áreas → Área Marketing/RR.PP. + Área Técnica + Área Económica y Financiera."],
+    ["Secretaría técnica congreso","Centraliza toda la organización. Depende del comité organizador. Áreas: secretaría técnica (traducciones, inscripciones), relaciones institucionales (RR.PP., ponentes), protocolo, comunicación, área financiera."],
+    ["Comités de un congreso","Honor (apoyo por relevancia), Organizador (define líneas, imagen, presupuesto; tiene Presidente, Vicepresidentes, Secretario General, Vocales), Ejecutivo (congresos en varias ciudades), Local (empresas e instituciones locales)."],
+    ["Patrocinio tipos","Económico (más común, aportaciones dinerarias), Material (productos en el evento), Humano (voluntarios, técnicos), Mixto."],
+    ["Control de inscripciones","Formulario online guarda datos automáticamente. Ordenar listado con método claro (alfabético, empresa). GDPR: consentimiento expreso. Asignación espacios: orden llegada / asignación previa / ordenación protocolaria."],
+    ["Documentos del proyecto","Cronograma, Anexos, Libro de ruta (itinerarios y caravanas), Planos (croquis instalaciones), Grafismos (diseños invitaciones/carteles), Listados (invitados, azafatas, proveedores), Protocolo, Documentación, Interno."],
+    ["Congreso: cuotas e inscripciones","Cuota especial miembros, reducida estudiantes/residentes, acompañantes, complementos, alojamiento, inscripción diaria. Cancelaciones: por escrito, 75% devolución antes de fecha límite."],
+  ]},
+  {t:"T11",h:"Control y Seguimiento de Eventos",rows:[
+    ["Problema vs Incidencia","Problema: surge durante planificación, se soluciona con tiempo. Incidencia: surge 1-2 días antes o durante el evento, más urgente y difícil de resolver."],
+    ["Imprevistos frecuentes","Ausencia de ponente (plan B: taller o debate), Problemas de staff (buscar suplentes), Aforo (contratar control de seguridad), Fallos técnicos (equipos de repuesto), Proveedores (cerrar deadline con margen)."],
+    ["Evaluación proveedores","Precio (primer medidor), Calidad (relación precio-servicio), Plazos (cumplimiento y urgencias), Servicio (trato, respuesta ante errores, comunicación)."],
+    ["Nota de prensa vs Dossier","Nota de prensa: previa al evento, para que medios cubran el acto, sigue pirámide invertida. Dossier: durante el evento, información completa sobre la empresa, el programa, los invitados y datos de contacto."],
+    ["KPIs de gestión eventos","Asistencia (puntualidad, ausencias), Utilidad (perfil del miembro), Eficiencia (velocidad en tareas), Iniciativa (contribución), Calidad (cómo realiza sus tareas)."],
+    ["Cuestionario de satisfacción","Pedir justo al finalizar. No extensa. Incluir imágenes/vídeos. Evaluar ponentes. Usar app para respuesta inmediata. Diseño acorde a la marca. Incluir página de agradecimiento."],
+    ["Memoria técnica","Verificar objetivo, balance de gastos, evaluación del equipo, impacto en medios, agradecimientos, informe final. El informe incluye: nº VIP/speakers/patrocinadores, actividades, material audiovisual, encuesta y balance económico."],
+    ["Apps gestión eventos","Email marketing: Mailchimp. Web/landing page: Wordpress. Agenda: Google Calendar. Entradas: Eventbrite. Coordinación equipo: Trello. Monitorización RRSS: Hootsuite."],
+  ]},
+  {t:"T12",h:"Normativa, Deontología y Plan de Medios",rows:[
+    ["Leyes de publicidad","Ley General de Publicidad (dignidad, menores), Ley Competencia Desleal (buenas prácticas), Ley Servicios Sociedad Información (publicidad en Internet), Ley Propiedad Intelectual (contenidos legales), Código Autocontrol."],
+    ["Permisos evento público","Permiso de realización (actividad, lugar, horario), Permisos de infraestructuras (escenarios, estructuras, carpas), Contratos con proveedores, Asistencia de seguridad y plan de evacuación, Póliza RC (obligatoria para promotoras públicas o privadas)."],
+    ["Responsabilidades legales","Civil (asegurable con póliza RC), Administrativa (sanción económica, no asegurable, puede paralizar trabajos), Penal (infracción + daño personal, cárcel + multa, no asegurable)."],
+    ["Protección de datos (RGPD)","Consentimiento expreso, libre, específico e informado. Deber de información. Contrato encargado de tratamiento. Facilitar ejercicio de derechos. Notificar incidentes. Textos legales en la web (aviso legal, privacidad, cookies)."],
+    ["AutoControl y Confianza Online","AutoControl: autorregula la comunicación comercial en España. Confianza Online: gestiona publicidad online (AutoControl + Adigital), otorga Sello de Confianza Online."],
+    ["AEVEA","Agencia de Eventos Españolas Asociadas. Código ético: buen gobierno, justicia, transparencia, integridad, excelencia, perdurabilidad, desarrollo personas, seguridad, salud, sostenibilidad."],
+    ["Plan de medios — tipos","Propios (web, blog, RRSS corporativas, sin inversión), Pagados (spots, anuncios, SEM), Ganados (cobertura mediática RR.PP., no se paga directamente), Intercambio (por colaboración)."],
+    ["Medios offline vs online","Offline (outbound): TV, radio, prensa, vallas, eventos. Online (inbound): RRSS, web, publicidad online, email marketing, SEM. Lo ideal: combinar ambos para llegar a más público objetivo."],
+  ]},
+  {t:"T13",h:"Protocolo y Ceremonial de Actos",rows:[
+    ["Definición de protocolo","Conjunto de normas y disposiciones legales vigentes que, junto a usos, costumbres y tradiciones, rige actos oficiales y privados. En España solo es de obligado cumplimiento en actos oficiales."],
+    ["Tipos de protocolo","Oficial (Casas Reales, actos con autoridades), Diplomático e Internacional (entre Estados), Social (normas inspiradas en el oficial para actos sociales), De empresa (normas propias para actos públicos y privados). También: Notarial, Académico, Religioso, Deportivo, Militar."],
+    ["Actos privados","Corporativos: organizados por empresas (aniversarios, inauguraciones, convenciones, junta accionistas, lanzamientos). Familiares: bodas, bautizos, comuniones (con total libertad)."],
+    ["Actos públicos y oficiales","Públicos abiertos (sin limitación de público) y cerrados (requieren invitación). Oficiales de carácter general (Día de la Hispanidad) y especial (imposición insignia ciudad)."],
+    ["Actos propios de empresa","Internos sin terceros: Junta accionistas, consejo de administración, reuniones internas, viajes trabajo. Internos con terceros: ruedas prensa, seminarios, conferencias, videoconferencias, firmas convenios. Externos: banquetes, inauguraciones, homenajes."],
+    ["Actos ajenos","Con participación directa: empresa tiene presencia relevante (homenaje a directivo, actos patrocinados). Sin participación directa: empresa acude solo como invitada, sin protagonismo."],
+    ["Tratamiento protocolario invitados","Invitados principales, Compromisos, Corporativos, Sociales (asociaciones, colegios), Protocolo oficial (autoridades), Medios de comunicación, Colaboradores, Internos, Personales."],
+    ["Precedencias en empresa","Vienen determinadas por: grado de nivel dentro de la organización, relación o amistad con el anfitrión, posibilidad de ampliar expectativas comerciales o de presencia social."],
+  ]},
+  {t:"T14",h:"Protocolo Institucional y en la Empresa",rows:[
+    ["Real Decreto 2099/83","Base del protocolo estatal. Después de Familia Real, el Presidente del Gobierno ocupa el puesto 5. Art.10 (parlamentarios): Congreso (6), Senado (7), Vicepresidentes Mesas (23), Diputados/Senadores Madrid (38)."],
+    ["Precedencias CC.AA. (art. 12)","1. Presidente Consejo Gobierno, 2. Presidente Asamblea Legislativa, 3. Delegado del Gobierno, 4. Alcalde, 5. Capitán General, 6. Consejeros, 7. Mesa Asamblea, 8. TSJ, 9. Diputación, 10. Diputados/Senadores, 11. Subdelegado Gobierno..."],
+    ["Administración Local","Alcalde = primera autoridad. Pleno = Alcalde + todos concejales. Comisión Gobierno = Alcalde + máx. 1/3 concejales. Orden: Alcalde → Tenientes Alcalde → Portavoces → Concejales → Secretario → Interventor → Tesorero → Oficial Mayor → Jefe Policía Local."],
+    ["Protocolo en la empresa","Manual de protocolo: unifica normas internas y externas. El presidente preside todos los actos. Puede ceder presidencia a alta autoridad (se ubica a su izquierda). Miembros del Consejo de Administración: lugar preferencial pero fuera de presidencia."],
+    ["Presidencia de un acto","Anfitrión NO cede: centro=anfitrión, derecha=conferenciante, izquierda=presentador. Anfitrión SÍ cede: centro=conferenciante, derecha=presentador, izquierda=directivo empresa."],
+    ["Orden de intervenciones","1. Anfitrión (apertura), 2. Presentador, 3. Conferenciante, 4. Coloquio (dirigido por anfitrión), 5. Agradecimiento por anfitrión. Si hay autoridad relevante en presidencia, ella cierra el acto."],
+    ["Banderas","Las banderas de entidades privadas NO deben alternarse con las oficiales. Deben colocarse separadas unos metros de la bandera nacional y de la comunidad autónoma."],
+    ["Precedencias invitados empresa","1. Autoridades y patrocinadores, 2. Invitados de honor, 3. Invitados especiales, 4. Colaboradores, 5. Clientes, 6. Invitados generales."],
+  ]},
+  {t:"T15",h:"Actitudes y Aptitudes en Eventos",rows:[
+    ["Inteligencia emocional (Goleman)","Capacidad de motivarnos, perseverar ante frustraciones, controlar impulsos, regular estados de ánimo, empatizar y confiar en los demás para producir mejores resultados."],
+    ["Competencias emocionales","Negociación (conexión y comprensión para resultados favorables a ambas partes), Resolución de conflictos (analizar emociones de forma independiente), Empatía (comprender perspectiva del otro sin juzgar)."],
+    ["Hablar en público","1. La práctica (ensayar, grabarse), 2. La improvisación (plan B), 3. Trabajar el mensaje (el qué antes que el cómo), 4. Transmitir seguridad (no mostrarse dudoso), 5. Voz y lenguaje corporal (>90% comunicación es no verbal)."],
+    ["Habilidades liderazgo equipo","Involucrar equipo con la marca, elaborar listado de tareas y cronograma, definir roles claros, establecer expectativas, comunicar visión y propósito, desarrollar relaciones personales, dar autoridad a miembros clave, ser positivo, resolver conflictos, cuidar del equipo."],
+    ["Comunicación integral","Incluye: marketing, publicidad, RR.PP. y comunicación interna. Comunicadores: clientes satisfechos, Community Manager en RRSS, identidad visual del evento (stands, colores, música), comunicación interna."],
+    ["Community Manager","Gestiona la comunicación interactiva en redes sociales: publica información, eventos, fotos, vídeos, streaming. Define palabras clave y hashtags relevantes. Parte clave del marketing digital de la empresa."],
+    ["Herramientas comunicación equipo","Dropbox, Google Groups, Google Docs, Basecamp, Open Atrium. Centralitas virtuales inteligentes para comunicación interna. Todo el equipo conectado mediante mail, móvil y aplicaciones."],
+    ["Eventos como transmisión de marca","El evento es una herramienta de comunicación que une la marca con su público. Ofrece experiencia de marca, facilita fidelización y genera recuerdo. El objetivo siempre es la marca, antes que el evento."],
+  ]},
+];
+
+
+// ===== ENGINE =====
+const ST = {
+  mode:'simulacro', tema:'todos', src:'todas',
+  pool:[], cur:0, answered:false, session:[],
+  fails:[], hist:{done:0,ok:0}, fi:0,
+};
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function setMode(m,el){
+  ST.mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const showTema=(m==='porTema'||m==='todas');
+  document.getElementById('filters-tema').style.display=showTema?'flex':'none';
+  const labels={
+    simulacro:'Empezar simulacro (40 preguntas) ↗',
+    flashcards:'Empezar flashcards ↗',
+    porTema:'Estudiar tema seleccionado ↗',
+    fallos:ST.fails.length>0?`Repasar ${ST.fails.length} fallos ↗`:'Sin fallos aún',
+    todas:'Responder todas las preguntas ↗'
+  };
+  document.getElementById('start-btn').textContent=labels[m];
+}
+
+function selTema(el,t){document.querySelectorAll('[onclick^="selTema"]').forEach(x=>x.classList.remove('active'));el.classList.add('active');ST.tema=t;}
+function selSrc(el,s){document.querySelectorAll('[onclick^="selSrc"]').forEach(x=>x.classList.remove('active'));el.classList.add('active');ST.src=s;}
+
+function buildPool(){
+  let pool=[...Q];
+  if(ST.tema!=='todos') pool=pool.filter(q=>q.t===ST.tema);
+  if(ST.src!=='todas') pool=pool.filter(q=>q.s===ST.src);
+  return shuffle(pool);
+}
+
+function buildPoolOrdered(){
+  let pool=[...Q];
+  if(ST.tema!=='todos') pool=pool.filter(q=>q.t===ST.tema);
+  if(ST.src!=='todas') pool=pool.filter(q=>q.s===ST.src);
+  return pool;
+}
+
+function startSession(){
+  if(ST.mode==='fallos'&&ST.fails.length===0)return;
+  let pool;
+  if(ST.mode==='simulacro') pool=buildPool().slice(0,40);
+  else if(ST.mode==='flashcards') pool=buildPool();
+  else if(ST.mode==='porTema') pool=buildPool();
+  else if(ST.mode==='todas') pool=buildPoolOrdered();
+  else pool=shuffle(Q.filter(q=>ST.fails.includes(q.id)));
+  ST.pool=pool; ST.cur=0; ST.session=[];
+  if(ST.mode==='flashcards'){ST.fi=0;showScreen('screen-flash');renderFlash();}
+  else{showScreen('screen-quiz');renderQ();}
+}
+
+const srcLabel={'docx':'📝 Examen','kah':'🎮 Kahoot'};
+const srcClass={'docx':'src-docx','kah':'src-kah'};
+
+function renderQ(){
+  const q=ST.pool[ST.cur], n=ST.pool.length;
+  document.getElementById('q-progress').textContent=`${ST.cur+1}/${n}`;
+  document.getElementById('progress-fill').style.width=Math.round(ST.cur/n*100)+'%';
+  document.getElementById('q-meta').innerHTML=`<span class="q-tag tema">${q.t}</span><span class="q-tag ${srcClass[q.s]||'src-docx'}">${srcLabel[q.s]||'📝 Examen'}</span>`;
+  document.getElementById('q-text').textContent=q.q;
+  const L=['A','B','C','D'];
+  document.getElementById('q-options').innerHTML=q.o.map((o,i)=>`<button class="option" onclick="selectAnswer(${i})"><span class="opt-letter">${L[i]}</span>${o}</button>`).join('');
+  document.getElementById('q-explanation').className='explanation';
+  document.getElementById('q-explanation').innerHTML='';
+  document.getElementById('next-btn').className='next-btn';
+  ST.answered=false;
+}
+
+function selectAnswer(idx){
+  if(ST.answered)return; ST.answered=true;
+  const q=ST.pool[ST.cur];
+  const opts=document.querySelectorAll('.option');
+  opts.forEach(o=>o.classList.add('disabled'));
+  const ok=idx===q.c;
+  opts[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)opts[q.c].classList.add('show-correct');
+  const expEl=document.getElementById('q-explanation');
+  expEl.innerHTML=`<strong>${ok?'✓ Correcto':'✗ Incorrecto'}</strong> — ${q.e}`;
+  expEl.className='explanation show'+(ok?'':' wrong-exp');
+  ST.session.push({id:q.id,ok});
+  ST.hist.done++; if(ok){ST.hist.ok++;ST.fails=ST.fails.filter(f=>f!==q.id);}
+  else if(!ST.fails.includes(q.id))ST.fails.push(q.id);
+  updateStats();
+  const nb=document.getElementById('next-btn');
+  nb.className='next-btn show';
+  nb.textContent=ST.cur+1<ST.pool.length?'Siguiente →':'Ver resultados →';
+}
+
+function nextQuestion(){ST.cur++;ST.cur>=ST.pool.length?showResults():renderQ();}
+
+function renderFlash(){
+  const q=ST.pool[ST.fi],n=ST.pool.length;
+  document.getElementById('f-progress').textContent=`${ST.fi+1}/${n}`;
+  document.getElementById('f-fill').style.width=Math.round(ST.fi/n*100)+'%';
+  document.getElementById('f-meta').innerHTML=`<span class="q-tag tema">${q.t}</span><span class="q-tag ${srcClass[q.s]||'src-docx'}">${srcLabel[q.s]||'📝 Examen'}</span>`;
+  document.getElementById('f-question').textContent=q.q;
+  document.getElementById('f-answer').textContent=q.o[q.c];
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('card-controls').style.display='none';
+}
+
+function flipCard(){
+  const fc=document.getElementById('flashcard');
+  fc.classList.toggle('flipped');
+  document.getElementById('card-controls').style.display=fc.classList.contains('flipped')?'flex':'none';
+}
+
+function cardResult(knew){
+  const q=ST.pool[ST.fi];
+  if(!knew&&!ST.fails.includes(q.id))ST.fails.push(q.id);
+  if(knew)ST.fails=ST.fails.filter(f=>f!==q.id);
+  ST.fi++;
+  if(ST.fi>=ST.pool.length)goHome();
+  else renderFlash();
+}
+
+function showResults(){
+  const ok=ST.session.filter(s=>s.ok).length, wr=ST.session.length-ok;
+  const pct=Math.round(ok/ST.session.length*100), pass=pct>=50;
+  document.getElementById('score-pct').textContent=pct+'%';
+  document.getElementById('score-label').textContent=pass?'APROBADO':'REPASA';
+  document.getElementById('score-circle').className='score-circle '+(pass?'pass':'fail');
+  document.getElementById('res-title').textContent=pass?'¡Buen resultado!':'Sigue practicando';
+  document.getElementById('res-sub').textContent=`${ST.session.length} preguntas respondidas`;
+  document.getElementById('res-correct').textContent=ok;
+  document.getElementById('res-wrong').textContent=wr;
+  document.getElementById('res-total').textContent=ST.session.length;
+  let html='';
+  const wrongs=ST.session.filter(s=>!s.ok);
+  if(wrongs.length>0){
+    html='<div class="review-title">Preguntas falladas</div>';
+    wrongs.forEach(s=>{const q=Q.find(x=>x.id===s.id);html+=`<div class="review-item">${q.q}<div class="review-correct">✓ ${q.o[q.c]}</div></div>`;});
+  }
+  document.getElementById('review-list').innerHTML=html;
+  showScreen('screen-results');
+}
+
+function repeatFails(){
+  if(ST.fails.length===0){goHome();return;}
+  ST.pool=shuffle(Q.filter(q=>ST.fails.includes(q.id)));
+  ST.cur=0;ST.session=[];
+  showScreen('screen-quiz');renderQ();
+}
+
+
+function showCheatsheet(){
+  document.getElementById('cheat-content').innerHTML=CHEAT.map(t=>`
+    <div class="cs-section">
+      <div class="cs-head" onclick="toggleCs(this)">${t.t} — ${t.h} <span>▾</span></div>
+      <div class="cs-body">${t.rows.map(r=>`<div class="cs-row"><span class="cs-key">${r[0]}</span><span class="cs-val">${r[1]}</span></div>`).join('')}</div>
+    </div>`).join('');
+  showScreen('screen-cheat');
+}
+
+function toggleCs(el){const b=el.nextElementSibling;b.classList.toggle('open');el.querySelector('span').textContent=b.classList.contains('open')?'▴':'▾';}
+
+function goHome(){updateStats();showScreen('screen-home');}
+
+function showScreen(id){
+  ['screen-home','screen-quiz','screen-results','screen-flash','screen-cheat'].forEach(s=>{document.getElementById(s).classList.toggle('hidden',s!==id);});
+}
+
+function updateStats(){
+  document.getElementById('stat-done').textContent=ST.hist.done;
+  document.getElementById('stat-correct').textContent=ST.hist.ok;
+  document.getElementById('stat-pct').textContent=ST.hist.done>0?Math.round(ST.hist.ok/ST.hist.done*100)+'%':'—';
+  if(ST.mode==='fallos')document.getElementById('start-btn').textContent=ST.fails.length>0?`Repasar ${ST.fails.length} fallos ↗`:'Sin fallos aún';
+}
+
+</script>
